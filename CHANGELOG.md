@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 ## 1.6.1
 - Skill Scroll: fixed the bottom edge of the scrolling window. It was taken from the bottom of the whole screen, so nothing needed scrolling. It now uses the dark panel behind the skill list.

@@ -21,7 +21,7 @@ namespace XPTiersMod
 	[BepInPlugin("JuanBerta.Obenseuer.XPTiers", "XP Tiers", "1.0.0")]
 	public class XPTiersPlugin : BaseUnityPlugin
 	{
-		internal static ConfigEntry<float> Global, Tier1, Tier2, Tier3, Tier4, Mining, Jobs, Sauna, Drinking, Building;
+		internal static ConfigEntry<float> Global, Tier1, Tier2, Tier3, Tier4, Mining, Jobs, Sauna, Drinking, Building, DrunkPenalty;
 		internal static ConfigEntry<bool> ApplyToRecipes, OutcomeXP, IgnoreDrunk;
 		internal static ConfigEntry<float> SuccessXP, FailedXP;
 		internal static ConfigEntry<string> Overrides;
@@ -46,7 +46,8 @@ namespace XPTiersMod
 			Mining = Config.Bind("Activities", "Mining", 8f, new ConfigDescription("Multiplier for skill from mining and chopping (the game gives 0.005 per hit).", new AcceptableValueRange<float>(0f, 50f)));
 			Jobs = Config.Bind("Activities", "Jobs", 3f, new ConfigDescription("Multiplier for skill from timed jobs (waiting work). Jobs that need a higher skill give more on top of this.", new AcceptableValueRange<float>(0f, 50f)));
 			Sauna = Config.Bind("Activities", "Sauna", 6f, new ConfigDescription("Multiplier for Sauna skill while you are in a hot sauna.", new AcceptableValueRange<float>(0f, 50f)));
-			Drinking = Config.Bind("Activities", "Drinking", 2f, new ConfigDescription("Multiplier for Drinking skill from drinks with alcohol.", new AcceptableValueRange<float>(0f, 50f)));
+			DrunkPenalty = Config.Bind("Recipes", "DrunkXpPenalty", 0.4f, new ConfigDescription("Skill XP from jobs, drinking, music and the like shrinks by this share when completely drunk, and a failed attempt always pays less than a success. 0 = no penalty.", new AcceptableValueRange<float>(0f, 0.9f)));
+			Drinking = Config.Bind("Activities", "Drinking", 1f, new ConfigDescription("Multiplier for Drinking skill from drinks with alcohol.", new AcceptableValueRange<float>(0f, 50f)));
 			Building = Config.Bind("Activities", "Building", 2f, new ConfigDescription("Multiplier for skill from finishing a furniture blueprint.", new AcceptableValueRange<float>(0f, 50f)));
 
 			var h = new Harmony("JuanBerta.Obenseuer.XPTiers");
@@ -95,7 +96,7 @@ namespace XPTiersMod
 		// ---- craft outcome ----------------------------------------------------------------------------------
 		// The game pays crafting XP three times in proportion to the fail chance: in the roll (full XP for a success, half
 		// for a failure) and once more when the items are made. The roll is taken over here, so the outcome is known.
-		private static bool inCreate, inResult, awarding, rolled, lastSuccess;
+		private static bool inCreate, inResult, awarding, rolled, lastSuccess, generic;
 		private static float soberChance = -1f, lastRatio = 1f;
 		private static PlayerStats.PlayerSkillType rollSkill;
 		private static float rollChance, rollGain;
@@ -127,7 +128,8 @@ namespace XPTiersMod
 		internal static void SkillRollStart(PlayerStats.PlayerSkillType skillType, float failChance, ref bool dontIncreaseSkill, float skillGainFactor, int crafttime)
 		{
 			rolled = false;
-			if (!inResult || !Outcome() || dontIncreaseSkill) return;
+			if (!Outcome() || dontIncreaseSkill) return;
+			generic = !inResult;
 			rolled = true; dontIncreaseSkill = true;
 			rollSkill = skillType; rollChance = failChance; rollGain = skillGainFactor; rollTime = crafttime;
 		}
@@ -138,12 +140,17 @@ namespace XPTiersMod
 			rolled = false;
 			try
 			{
-				float fc = (XPTiersPlugin.IgnoreDrunk.Value && soberChance >= 0f) ? soberChance : rollChance;
+				float fc = (!generic && XPTiersPlugin.IgnoreDrunk.Value && soberChance >= 0f) ? soberChance : rollChance;
+				float alc01 = Mathf.Clamp01(PlayerStats.instance.alcohol.AlcoholInBlood / 100f);
+				// Outside crafting (jobs, drinking, music, bribery...) the alcohol only raises the fail chance, which the game pays
+				// extra for. Cap it while drunk so a failure never out-earns a success.
+				if (generic && alc01 > 0f) fc = Mathf.Min(fc, 0.3f);
 				float value = rollTime > -1 ? rollTime / 1800f : 1f;
 				value = Mathf.Clamp(value, 0.05f, 5f);
 				float amount = value * rollGain * (__result ? 0.1f : 0.05f) * (fc == 0f ? 0.01f : fc);
 				amount *= __result ? XPTiersPlugin.SuccessXP.Value : XPTiersPlugin.FailedXP.Value;
-				lastRatio = (rollChance > 0.01f) ? fc / rollChance : 1f;
+				if (generic) amount *= 1f - XPTiersPlugin.DrunkPenalty.Value * alc01;
+				else lastRatio = (rollChance > 0.01f) ? fc / rollChance : 1f;
 				awarding = true;
 				try { PlayerStats.instance.IncreaseSkill(rollSkill, amount); }
 				finally { awarding = false; }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -44,7 +44,7 @@ namespace WoodcuttingMod
             cfgYield = Config.Bind("More wood", "ExtraWoodPerLevel", 0.2f, "Extra wood per yield per level (0.2 = +2 wood at level 10). The fraction is a chance: 0.5 at level 5 means a 50% chance of +1.");
             cfgMushrooms = Config.Bind("State", "MushroomsBoostSkill", true, "Mushrooms raise your effective Woodcutting level while you are high, like the game's own skills: (level + high / 10) x (1 - SMV progression / 200).");
             cfgDrunkFail = Config.Bind("State", "DrunkMissChance", 0.5f, new ConfigDescription("Chance that an axe hit is a clumsy miss when completely drunk (scaled by alcohol in blood and your Drinking skill). A miss does only 1 damage and gives no bonus wood.", new AcceptableValueRange<float>(0f, 1f)));
-            cfgDrunkFailXp = Config.Bind("State", "DrunkMissXpFactor", 3f, new ConfigDescription("A clumsy miss gives this many times the normal XP per hit: you learn from your mistakes.", new AcceptableValueRange<float>(1f, 10f)));
+            cfgDrunkFailXp = Config.Bind("State", "DrunkMissXp", 0.5f, new ConfigDescription("A clumsy miss gives this share of the normal XP per hit. Keep it below 1 so a clean hit always teaches more than a drunken miss.", new AcceptableValueRange<float>(0f, 1f)));
             cfgDrunkOutput = Config.Bind("State", "DrunkOutputLoss", 0.4f, new ConfigDescription("How much weaker your chopping and bonus wood get when completely drunk (0.4 = 40% less).", new AcceptableValueRange<float>(0f, 1f)));
             cfgNotify = Config.Bind("General", "ShowNotifications", true, "Show a message when you gain a level.");
             SkillsPackMod.SafePatch.All(typeof(Patches), "com.juanberta.obenseuer.woodcutting", Logger);
