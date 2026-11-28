@@ -1,4 +1,4 @@
-# Obenseuer Skills Pack
+﻿# Obenseuer Skills Pack
 
 Skill mods for Obenseuer in one BepInEx 6 mod. It replaces the separate Scavenger, Haggling, Bribery+, Stealth and Scam Artist mods, and includes Woodcutting.
 
@@ -14,6 +14,7 @@ Skill mods for Obenseuer in one BepInEx 6 mod. It replaces the separate Scavenge
 | **Woodcutting** | Chop trees and logs with an axe to level up (10 by default, a setting): faster, harder swings and extra wood per tree. Levels by XP (1000 per level, like the game's skills); drinking makes some hits clumsy misses that give more XP, mushrooms boost your level. Each save slot has its own level, shown in the Character tab. |
 | **XP Tiers** | Recipe skill XP scales with how valuable the result is (4 tiers, planting included); mining, jobs, sauna, drinking and furniture blueprints give several times more XP. Every number is a setting. |
 | **Sauna Assist** | Throws water on the stones for you (auto-löyly) and keeps the löyly at a level you set. An overheat guard stops before the heat hurts you (it scales with your Sauna skill) and can switch the stove off. A small HUD shows temperature, löyly and overheat. Farm mode aims for a higher löyly so Sauna skill grows as fast as is safe. Insert toggles auto-löyly, End farm mode. |
+| **Skill Scroll** | The Character tab scrolls (mouse wheel, drag, thin scroll bar) when you have more skills than fit, so none fall off the bottom of the panel. |
 
 ## Coming from the separate mods
 

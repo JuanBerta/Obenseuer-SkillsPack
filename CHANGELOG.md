@@ -1,5 +1,8 @@
 ﻿# Changelog
 
+## 1.6.0
+- New: Skill Scroll module. The Character tab now scrolls when you have more skills than fit (mouse wheel, drag, and a thin scroll bar that only shows when needed), so the last rows no longer fall off the bottom of the panel. Settings: WheelSpeed, ShowBar, BottomMargin. Own on/off switch in the Skills Pack config.
+
 ## 1.5.2
 - Sauna Assist: new Smart mode (on by default). It works out the löyly for you from the game's own overheat formula: the highest level that still lets you stay StayMinutes (default 30 game minutes) before your overheat reaches the guard level. It follows your Sauna skill, the stove's temperature and the overheat you already have, so it rises as your skill rises. SmartMax (default 6) caps it. Turn Smart off to use the fixed Target instead. Farm mode still uses its own target.
 
