@@ -1,5 +1,8 @@
 ﻿# Changelog
 
+## 1.6.1
+- Skill Scroll: fixed the bottom edge of the scrolling window. It was taken from the bottom of the whole screen, so nothing needed scrolling. It now uses the dark panel behind the skill list.
+
 ## 1.6.0
 - New: Skill Scroll module. The Character tab now scrolls when you have more skills than fit (mouse wheel, drag, and a thin scroll bar that only shows when needed), so the last rows no longer fall off the bottom of the panel. Settings: WheelSpeed, ShowBar, BottomMargin. Own on/off switch in the Skills Pack config.
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Configuration;
@@ -119,19 +119,32 @@ namespace SkillScrollMod
 			SkillScrollPlugin.Log.LogInfo("Skill scroll: skill list now scrolls (window " + Mathf.RoundToInt(vp.rect.width) + " x " + Mathf.RoundToInt(vp.rect.height) + ", content " + Mathf.RoundToInt(list.rect.height) + " high).");
 		}
 
-		// The bottom edge of the dark panel the list sits in: the nearest background image that spans the list and reaches well below its top.
+		// The bottom edge of the dark panel behind the list: of all the background images on this canvas that span the list's
+		// width, contain its top corners and reach well below its top, the smallest one (the tightest frame).
 		private static float FrameBottom(RectTransform list, RectTransform panelRoot, Vector3[] lc)
 		{
 			var c = new Vector3[4];
-			for (Transform t = list.parent; t != null; t = t.parent)
+			float best = float.MaxValue, bottom = float.NaN;
+			string bestName = null;
+			Transform root = list.root;
+			foreach (Graphic g in root.GetComponentsInChildren<Graphic>(false))
 			{
-				var r = t as RectTransform;
-				if (r == null) continue;
-				if (r.GetComponent<Graphic>() == null) continue;
+				if (g == null || g.transform == list || g.transform.IsChildOf(list)) continue;
+				var r = g.rectTransform;
 				r.GetWorldCorners(c);
 				float scale = Mathf.Max(0.01f, r.lossyScale.y);
-				if (c[0].y < lc[1].y - 100f * scale && c[0].x <= lc[0].x + 1f && c[2].x >= lc[2].x - 1f) return c[0].y;
+				if (c[0].y >= lc[1].y - 100f * scale) continue;                       // must reach well below the top of the list
+				if (c[1].y < lc[1].y - 1f) continue;                                  // and start at or above it
+				if (c[0].x > lc[0].x + 1f || c[2].x < lc[2].x - 1f) continue;         // and span its width
+				float area = (c[2].x - c[0].x) * (c[1].y - c[0].y);
+				if (area < best) { best = area; bottom = c[0].y; bestName = g.gameObject.name; }
 			}
+			if (!float.IsNaN(bottom))
+			{
+				SkillScrollPlugin.Log.LogInfo("Skill scroll: bottom edge taken from '" + bestName + "'.");
+				return bottom;
+			}
+			SkillScrollPlugin.Log.LogWarning("Skill scroll: no background panel found behind the list, using the panel's own bottom edge.");
 			if (panelRoot != null)
 			{
 				panelRoot.GetWorldCorners(c);
@@ -139,7 +152,6 @@ namespace SkillScrollMod
 			}
 			return lc[0].y;
 		}
-
 		private static void AddBar(RectTransform vp, ScrollRect sr)
 		{
 			var barGo = new GameObject("SkillScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
