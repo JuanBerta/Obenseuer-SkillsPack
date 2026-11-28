@@ -1,4 +1,23 @@
-﻿# Changelog
+# Changelog
+
+## 1.6.1
+- Skill Scroll: fixed the bottom edge of the scrolling window. It was taken from the bottom of the whole screen, so nothing needed scrolling. It now uses the dark panel behind the skill list.
+
+## 1.6.0
+- New: Skill Scroll module. The Character tab now scrolls when you have more skills than fit (mouse wheel, drag, and a thin scroll bar that only shows when needed), so the last rows no longer fall off the bottom of the panel. Settings: WheelSpeed, ShowBar, BottomMargin. Own on/off switch in the Skills Pack config.
+
+## 1.5.2
+- Sauna Assist: new Smart mode (on by default). It works out the löyly for you from the game's own overheat formula: the highest level that still lets you stay StayMinutes (default 30 game minutes) before your overheat reaches the guard level. It follows your Sauna skill, the stove's temperature and the overheat you already have, so it rises as your skill rises. SmartMax (default 6) caps it. Turn Smart off to use the fixed Target instead. Farm mode still uses its own target.
+
+## 1.5.1
+- Sauna Assist: the sauna box no longer sits on top of the game's notifications in the top-left corner. It now starts at the left edge, 30% down the screen, and you can move it with the new HUD Left and HUD Top settings (percent of the screen).
+- Pickpocket and shoplift keys are Delete (the 1.5.0 notes said P and L).
+
+## 1.5.0
+- Changed default keys that clashed with the game or other mods: Bribery+ ask key B is now Backspace (B is the game's Head Use), Scam Artist ledger F7 is now Keypad 0 (F7 is Player Shop; the game itself uses F11 and F12 for screenshots). Existing settings files keep your old key until you change it.
+
+- New: Thief module. Six new items (Lock Pick Set, Master Lock Pick Set, Bolt Cutters, Stealth Bag, Thief's Gloves, Soft-soled Shoes) with recipes at the Machining and Sewing stations, and the Crowbar now opens locks. Lockpicking is a percentage roll with no minigame: the lock shows your real chance, the tool works by itself and better tools raise the chance, work faster, break less (bolt cutters and the crowbar are quick but loud). Heat: crimes build heat, which makes shops charge more and fences pay less and falls each day. Fences: traders who buy stolen goods pay more as you sell them stolen items. Pickpocketing (P, look at a person) and shoplifting (L, with a shop open). Gloves, shoes and the bag are carried or worn for their effects. Every number is a setting and the module has its own on/off switch. The new items reuse existing art.
+- Made with AI assistance (Claude).
 
 ## 1.4.1
 - XP Tiers: crafting XP now depends on how the craft went. In the vanilla game the XP of a craft grows with its fail chance, so a drunk crafter who fails a lot earned more than a sober one who succeeds. Now a successful craft pays more (SuccessMultiplier, 2.5) and a failed one less (FailedMultiplier, 0.3), and the fail chance used for XP ignores the alcohol in your blood (IgnoreDrunkness). New settings OutcomeXP, IgnoreDrunkness, SuccessMultiplier and FailedMultiplier under Recipes; OutcomeXP off gives back the vanilla behaviour.
