@@ -28,7 +28,7 @@ namespace SmartTypewriterMod
 
 		internal static ConfigEntry<float> Quality, FailMultiplier;
 		internal static ConfigEntry<int> PriceOC, StockAmount, ProcessMinutes;
-		internal static ConfigEntry<bool> SellInShops, GiveBlueprint;
+		internal static ConfigEntry<bool> SellInShops, GiveBlueprint, CustomModel, FlipModel;
 		internal static ConfigEntry<string> ShopScenes;
 
 		internal static Furniture Smart;
@@ -54,6 +54,8 @@ namespace SmartTypewriterMod
 			ShopScenes = Config.Bind("Shop", "ShopScenes", "interior-tenement-deekula-c,interior-tenement-deekula-a,interior-bazaar-mallment,interior-bazaar-murju-a", "Furniture shops that stock it, by scene name (comma separated). Default: Mobelmann Furnitures and Jonasson's Shop in the tenement zone, Commercial Furniture Shop and Flea Market in the bazaar. Other furniture shops you can add: interior-tenement-deekula-a (Jonasson's Shop), interior-tenement-general-store (One Stop Shop). Only furniture shops are used, the others in the list are ignored.");
 			GiveBlueprint = Config.Bind("Blueprint", "GiveBlueprint", true, "You get the Smart Typewriter blueprint automatically in game. Building it needs a Typewriter, Computer Parts, Electronic Parts and Electrical Components, and Electronics skill 2.");
 			ProcessMinutes = Config.Bind("Blueprint", "BuildMinutes", 120, new ConfigDescription("In-game minutes it takes to build one.", new AcceptableValueRange<int>(1, 2000)));
+			CustomModel = Config.Bind("Model", "CustomModel", true, "Give the Smart Typewriter its own look (graphite body, copper trim, cream keys, e-ink screen) instead of the normal Typewriter's model. If it ever looks wrong, turn this off.");
+			FlipModel = Config.Bind("Model", "FlipModel", false, "Turn the custom model around 180 degrees, if its keyboard faces the wrong way when placed.");
 			LoadSeeded();
 			SafePatch.All(typeof(Hooks), "JuanBerta.Obenseuer.SmartTypewriter.hooks", Logger);
 			Logger.LogInfo("Smart Typewriter (experimental) loaded.");
@@ -115,6 +117,11 @@ namespace SmartTypewriterMod
 				foreach (Interactable it in tpl.GetComponentsInChildren<Interactable>(true))
 					if (!string.IsNullOrEmpty(it.title) && it.title.IndexOf("Typewriter", StringComparison.OrdinalIgnoreCase) >= 0 && it.title.IndexOf("Smart", StringComparison.OrdinalIgnoreCase) < 0)
 						it.title = it.title.Replace("Typewriter", "Smart Typewriter");
+				if (CustomModel.Value)
+				{
+					try { if (!SmartModel.Apply(tpl, FlipModel.Value)) Log.LogWarning("The custom Smart Typewriter model could not be applied; it keeps the Typewriter's look."); }
+					catch (Exception e) { Log.LogWarning("Custom model: " + e.Message); }
+				}
 				f.prefab = tpl;
 				if (crafting == 0) Log.LogWarning("No crafting component found on the Typewriter prefab: the Smart Typewriter will not be faster.");
 
