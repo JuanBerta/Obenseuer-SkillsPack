@@ -40,6 +40,7 @@ namespace SmartTypewriterMod
 		private static bool building;
 		private static int attempts;
 		private static float nextTry, nextGrant, nextShopScan;
+		private static readonly HashSet<string> seenShops = new HashSet<string>();
 		private static readonly HashSet<string> seeded = new HashSet<string>();
 		private static string SeedFile { get { return Path.Combine(Paths.ConfigPath, "JuanBerta.Obenseuer.SmartTypewriter.shops.txt"); } }
 
@@ -273,9 +274,14 @@ namespace SmartTypewriterMod
 		{
 			try
 			{
-				if (SmartList == null || !IsTargetShop(shop)) return;
+				if (shop == null) return;
+				string tag = shop.gameObject.scene.name + "|" + shop.name;
+				bool target = IsTargetShop(shop);
+				if (seenShops.Add(tag)) Log.LogInfo("Furniture shop seen: " + tag + " (title \"" + shop.title + "\"), stocks Smart Typewriter: " + target + ", list ready: " + (SmartList != null) + ".");
+				if (SmartList == null || !target) return;
 				var lists = AccessTools.Field(typeof(FurnitureShop), "itemsLists").GetValue(shop) as List<FurnitureShopItemsList>;
-				if (lists != null && !lists.Contains(SmartList)) lists.Add(SmartList);
+				if (lists == null) { if (seenShops.Add(tag + "#null")) Log.LogWarning("Shop " + tag + " has no itemsLists."); return; }
+				if (!lists.Contains(SmartList)) { lists.Add(SmartList); Log.LogInfo("Smart Typewriter stock list added to " + tag + " (" + lists.Count + " lists)."); }
 			}
 			catch (Exception e) { Log.LogWarning("Shop list: " + e.Message); }
 		}
