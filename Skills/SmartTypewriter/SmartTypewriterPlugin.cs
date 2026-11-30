@@ -33,12 +33,13 @@ namespace SmartTypewriterMod
 
 		internal static Furniture Smart;
 		internal static TaskItemBlueprint Blueprint;
+		internal static FurnitureShopItemsList SmartList;
 		internal static BepInEx.Logging.ManualLogSource Log;
 
 		private static GameObject holder;
 		private static bool building;
 		private static int attempts;
-		private static float nextTry, nextGrant;
+		private static float nextTry, nextGrant, nextShopScan;
 		private static readonly HashSet<string> seeded = new HashSet<string>();
 		private static string SeedFile { get { return Path.Combine(Paths.ConfigPath, "JuanBerta.Obenseuer.SmartTypewriter.shops.txt"); } }
 
@@ -70,6 +71,12 @@ namespace SmartTypewriterMod
 				if (Time.unscaledTime < nextTry) return;
 				nextTry = Time.unscaledTime + 1f;
 				if (Smart == null) { Ensure(); return; }
+				if (Time.unscaledTime >= nextShopScan)
+				{
+					// every few seconds: the furniture shops that are loaded carry our stock list (Special Orders reads it before you ever open the shop)
+					nextShopScan = Time.unscaledTime + 5f;
+					if (SellInShops.Value) foreach (FurnitureShop fs in UnityEngine.Object.FindObjectsOfType<FurnitureShop>()) EnsureList(fs);
+				}
 				if (!GiveBlueprint.Value || Time.unscaledTime < nextGrant) return;
 				nextGrant = Time.unscaledTime + 3f;
 				GrantBlueprint();
@@ -136,6 +143,14 @@ namespace SmartTypewriterMod
 				Register(f);
 				Smart = f;
 				BuildBlueprint(orig);
+				// a stock list the shops can carry, so the game restocks it by itself and other mods that read a shop's lists (Special Orders) see it
+				SmartList = ScriptableObject.CreateInstance<FurnitureShopItemsList>();
+				SmartList.hideFlags = HideFlags.DontUnloadUnusedAsset;
+				SmartList.name = "Smart Typewriter stock";
+				SmartList.minItemAmount = 1;
+				SmartList.maxItemAmount = 2;
+				SmartList.maxItemStackAmount = StockAmount.Value + 1;
+				SmartList.furnitures = new List<Furniture> { f };
 				Log.LogInfo("Smart Typewriter built from \"" + orig.title + "\" (" + orig.addressableAssetPath + ").");
 				return true;
 			}
@@ -254,11 +269,23 @@ namespace SmartTypewriterMod
 			return false;
 		}
 
+		private static void EnsureList(FurnitureShop shop)
+		{
+			try
+			{
+				if (SmartList == null || !IsTargetShop(shop)) return;
+				var lists = AccessTools.Field(typeof(FurnitureShop), "itemsLists").GetValue(shop) as List<FurnitureShopItemsList>;
+				if (lists != null && !lists.Contains(SmartList)) lists.Add(SmartList);
+			}
+			catch (Exception e) { Log.LogWarning("Shop list: " + e.Message); }
+		}
+
 		private static void Stock(FurnitureShop shop, bool onlyIfSeeding)
 		{
 			try
 			{
 				if (!IsTargetShop(shop) || !Ensure()) return;
+				EnsureList(shop);
 				string key = shop.gameObject.scene.name + "|" + shop.name;
 				if (onlyIfSeeding)
 				{
@@ -278,6 +305,15 @@ namespace SmartTypewriterMod
 
 		internal static class Hooks
 		{
+			// before a restock: the shop carries our stock list, so the game stocks it itself
+			[HarmonyPatch(typeof(FurnitureShop), "UpdateShopItems")]
+			[HarmonyPrefix]
+			private static void RestockPrefix(FurnitureShop __instance)
+			{
+				try { if (IsTargetShop(__instance) && Ensure()) EnsureList(__instance); }
+				catch (Exception) { }
+			}
+
 			// a restock: our item is part of the new stock (and its seed mark is set)
 			[HarmonyPatch(typeof(FurnitureShop), "UpdateShopItems")]
 			[HarmonyPostfix]
