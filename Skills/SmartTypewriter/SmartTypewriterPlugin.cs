@@ -255,10 +255,10 @@ namespace SmartTypewriterMod
 		private static bool IsTargetShop(FurnitureShop shop)
 		{
 			if (!SellInShops.Value || shop == null) return false;
-			string scene = shop.gameObject.scene.name ?? "";
+			string scene = (shop.gameObject.scene.name ?? "").Replace(' ', '-');
 			foreach (string s in ShopScenes.Value.Split(','))
 			{
-				string w = s.Trim();
+				string w = s.Trim().Replace(' ', '-');
 				if (w.Length > 0 && scene.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return true;
 			}
 			return false;
