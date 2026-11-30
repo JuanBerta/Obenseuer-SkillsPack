@@ -114,7 +114,14 @@ namespace SmartTypewriterMod
 				foreach (FurniturePlaceable fp in tpl.GetComponentsInChildren<FurniturePlaceable>(true))
 					if (fp.furniture == orig || fp.furniture == null) fp.furniture = f;
 				int crafting = 0;
-				foreach (CraftingBase cb in tpl.GetComponentsInChildren<CraftingBase>(true)) { cb.EquipmentQuality = Quality.Value; crafting++; }
+				foreach (CraftingBase cb in tpl.GetComponentsInChildren<CraftingBase>(true))
+				{
+					cb.EquipmentQuality = Quality.Value;
+					// the certificate recipes need the Special modifier (the Typewriter only has Crude); keep every recipe the Typewriter makes
+					if (cb.Modifiers == null) cb.Modifiers = new List<RecipeCondition>();
+					if (!cb.Modifiers.Contains(RecipeCondition.Special)) cb.Modifiers.Add(RecipeCondition.Special);
+					crafting++;
+				}
 				foreach (Interactable it in tpl.GetComponentsInChildren<Interactable>(true))
 					if (!string.IsNullOrEmpty(it.title) && it.title.IndexOf("Typewriter", StringComparison.OrdinalIgnoreCase) >= 0 && it.title.IndexOf("Smart", StringComparison.OrdinalIgnoreCase) < 0)
 						it.title = it.title.Replace("Typewriter", "Smart Typewriter");
