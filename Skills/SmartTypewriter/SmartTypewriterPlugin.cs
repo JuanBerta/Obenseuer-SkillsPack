@@ -53,8 +53,8 @@ namespace SmartTypewriterMod
 			SellInShops = Config.Bind("Shop", "SellInShops", true, "Furniture shops sell the Smart Typewriter (see ShopScenes).");
 			StockAmount = Config.Bind("Shop", "StockAmount", 2, new ConfigDescription("How many a shop has in stock after each restock.", new AcceptableValueRange<int>(1, 20)));
 			ShopScenes = Config.Bind("Shop", "ShopScenes", "interior-tenement-deekula-c,interior-tenement-deekula-a,interior-bazaar-mallment,interior-bazaar-murju-a", "Furniture shops that stock it, by scene name (comma separated). Default: Mobelmann Furnitures and Jonasson's Shop in the tenement zone, Commercial Furniture Shop and Flea Market in the bazaar. Other furniture shops you can add: interior-tenement-deekula-a (Jonasson's Shop), interior-tenement-general-store (One Stop Shop). Only furniture shops are used, the others in the list are ignored.");
-			GiveBlueprint = Config.Bind("Blueprint", "GiveBlueprint", true, "You get the Smart Typewriter blueprint automatically in game. Building it needs a Typewriter, Computer Parts, Electronic Parts and Electrical Components, and Electronics skill 2.");
-			ProcessMinutes = Config.Bind("Blueprint", "BuildMinutes", 120, new ConfigDescription("In-game minutes it takes to build one.", new AcceptableValueRange<int>(1, 2000)));
+			GiveBlueprint = Config.Bind("Blueprint", "GiveBlueprint", true, "You get the Smart Typewriter blueprint automatically in game. Building it needs a Typewriter, an Industrial Fuse, 5 Plastic Filament, 5 Copper Wire, 10 Electronic Waste, 1 Computer Parts, 3 Electronic Parts, 4 Electrical Components and Electronics skill 5.");
+			ProcessMinutes = Config.Bind("Blueprint", "BuildMinutes", 720, new ConfigDescription("In-game minutes it takes to build one.", new AcceptableValueRange<int>(1, 2000)));
 			CustomModel = Config.Bind("Model", "CustomModel", true, "Give the Smart Typewriter its own look (graphite body, copper trim, cream keys, e-ink screen) instead of the normal Typewriter's model. If it ever looks wrong, turn this off.");
 			FlipModel = Config.Bind("Model", "FlipModel", false, "Turn the custom model around 180 degrees, if its keyboard faces the wrong way when placed.");
 			LoadSeeded();
@@ -191,11 +191,15 @@ namespace SmartTypewriterMod
 			bp.Amount = 1;
 			bp.processTime = ProcessMinutes.Value;
 			bp.skill = PlayerStats.PlayerSkillType.Electronics;
-			bp.minimumSkill = 2;
+			bp.minimumSkill = 5;
 			bp.resourceItems = new List<Furniture.ReseourceItem>();
 			bp.resourceItems.Add(new Furniture.ReseourceItem { furniture = orig, amount = 1 });
-			AddResource(bp.resourceItems, 35110, 2);   // Computer Parts
-			AddResource(bp.resourceItems, 35120, 2);   // Electronic Parts
+			AddResource(bp.resourceItems, 10540, 1);   // Industrial Fuse
+			AddResource(bp.resourceItems, 14240, 5);   // Plastic Filament (the casing)
+			AddResource(bp.resourceItems, 15770, 5);   // Copper Wire
+			AddResource(bp.resourceItems, 14300, 10);  // Electronic Waste
+			AddResource(bp.resourceItems, 35110, 1);   // Computer Parts
+			AddResource(bp.resourceItems, 35120, 3);   // Electronic Parts
 			AddResource(bp.resourceItems, 15730, 4);   // Electrical Components
 			Blueprint = bp;
 		}
