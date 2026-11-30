@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.7.0
-- New (experimental, off by default): Smart Typewriter module. A copy of the Typewriter workstation that makes the same Paperwork recipes but about twice as fast, with better quality and a much lower fail chance (Forge Certificate: 80% base fail becomes about 15% before skill). Sold at Mobelmann Furnitures (tenement zone) and the Commercial Furniture Shop and Flea Market (bazaar), and you get its blueprint automatically (needs a Typewriter, Computer Parts, Electronic Parts, Electrical Components and Electronics skill 2). Turn it on with SmartTypewriter = true in the Skills Pack config and restart. Not tested in game yet: the furniture and blueprint are created at runtime, so a save with a Smart Typewriter in it needs the mod installed and switched on to load it. Every number is a setting.
+- New (experimental, off by default): Smart Typewriter module. A copy of the Typewriter workstation that makes the same Paperwork recipes but about twice as fast, with better quality and a much lower fail chance (Forge Certificate: 80% base fail becomes about 15% before skill). Sold at Mobelmann Furnitures and Jonasson's Shop (tenement zone) and the Commercial Furniture Shop and Flea Market (bazaar), and you get its blueprint automatically (needs a Typewriter, Computer Parts, Electronic Parts, Electrical Components and Electronics skill 2). Turn it on with SmartTypewriter = true in the Skills Pack config and restart. Not tested in game yet: the furniture and blueprint are created at runtime, so a save with a Smart Typewriter in it needs the mod installed and switched on to load it. Every number is a setting.
 - Made with AI assistance (Claude).
 
 ## 1.6.1
