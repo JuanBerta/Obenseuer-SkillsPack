@@ -27,7 +27,7 @@ namespace SmartTypewriterMod
 		internal const string BlueprintPath = "JuanBerta/SmartTypewriter/Blueprint";
 
 		internal static ConfigEntry<float> Quality, FailMultiplier;
-		internal static ConfigEntry<int> PriceOC, StockAmount, ProcessMinutes;
+		internal static ConfigEntry<int> PriceOC, PriceRM, StockAmount, ProcessMinutes;
 		internal static ConfigEntry<bool> SellInShops, GiveBlueprint, CustomModel, FlipModel;
 		internal static ConfigEntry<string> ShopScenes;
 
@@ -48,7 +48,8 @@ namespace SmartTypewriterMod
 			Log = Logger;
 			Quality = Config.Bind("Workstation", "EquipmentQuality", 1.23f, new ConfigDescription("Quality of the Smart Typewriter. The normal Typewriter is 0.6. Crafting time is divided by this, and the quality of what it makes goes up with it. 1.23 = about half the Typewriter's time and twice its quality. Pick a value no other workstation has (the fail chance cut below is applied to stations with exactly this quality).", new AcceptableValueRange<float>(0.7f, 4f)));
 			FailMultiplier = Config.Bind("Workstation", "FailChanceMultiplier", 0.25f, new ConfigDescription("Multiplies the base fail chance of recipes made on the Smart Typewriter. 0.25 = a quarter, so Forge Certificate (80% base) fails about 15% of the time before your skill is counted. 1 = no extra cut.", new AcceptableValueRange<float>(0f, 1f)));
-			PriceOC = Config.Bind("Shop", "PriceOC", 1500, new ConfigDescription("Shop price of the Smart Typewriter in OC. The normal Typewriter costs 400.", new AcceptableValueRange<int>(0, 100000)));
+			PriceOC = Config.Bind("Shop", "PriceOC", 0, new ConfigDescription("Shop price of the Smart Typewriter in OC. The normal Typewriter costs 400 OC. Leave at 0 to charge only RM.", new AcceptableValueRange<int>(0, 1000000)));
+			PriceRM = Config.Bind("Shop", "PriceRM", 3000, new ConfigDescription("Shop price of the Smart Typewriter in RM, like the other expensive machines (Electronics Workbench 3600, Metalworking Lathe 3200). 0 = no RM price.", new AcceptableValueRange<int>(0, 1000000)));
 			SellInShops = Config.Bind("Shop", "SellInShops", true, "Furniture shops sell the Smart Typewriter (see ShopScenes).");
 			StockAmount = Config.Bind("Shop", "StockAmount", 2, new ConfigDescription("How many a shop has in stock after each restock.", new AcceptableValueRange<int>(1, 20)));
 			ShopScenes = Config.Bind("Shop", "ShopScenes", "interior-tenement-deekula-c,interior-tenement-deekula-a,interior-bazaar-mallment,interior-bazaar-murju-a", "Furniture shops that stock it, by scene name (comma separated). Default: Mobelmann Furnitures and Jonasson's Shop in the tenement zone, Commercial Furniture Shop and Flea Market in the bazaar. Other furniture shops you can add: interior-tenement-deekula-a (Jonasson's Shop), interior-tenement-general-store (One Stop Shop). Only furniture shops are used, the others in the list are ignored.");
@@ -98,7 +99,7 @@ namespace SmartTypewriterMod
 				f.title = "Smart Typewriter";
 				f.details = "A Typewriter with a built-in processor. Makes the same paperwork, but faster, with better quality and far fewer failures.";
 				f.priceOC = PriceOC.Value;
-				f.priceRM = 0;
+				f.priceRM = PriceRM.Value;
 				f.dismantleItems = new List<Furniture.ReseourceItem>(orig.dismantleItems ?? new List<Furniture.ReseourceItem>());
 				AddResource(f.dismantleItems, 35110, 1);   // Computer Parts
 				AddResource(f.dismantleItems, 35120, 1);   // Electronic Parts
