@@ -8,11 +8,11 @@ using BepInEx.Logging;
 using UnityEngine;
 
 [assembly: AssemblyTitle("Obenseuer-SkillsPack")]
-[assembly: AssemblyDescription("Skills Pack for Obenseuer: Scavenger, Haggling, Bribery+, Stealth, Scam Artist and Lockpick Learning, Woodcutting, XP Tiers and Sauna Assist in one mod.")]
+[assembly: AssemblyDescription("Skills Pack for Obenseuer: Scavenger, Haggling, Bribery+, Stealth, Scam Artist and Lockpick Learning, Woodcutting, XP Tiers, Sauna Assist and more in one mod.")]
 [assembly: AssemblyCompany("JuanBerta")]
 [assembly: AssemblyProduct("Obenseuer Skills Pack")]
-[assembly: AssemblyVersion("1.6.2.0")]
-[assembly: AssemblyFileVersion("1.6.2.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 namespace SkillsPackMod
 {
@@ -23,7 +23,7 @@ namespace SkillsPackMod
 	/// </summary>
 	internal static class SkillsPack
 	{
-		public const string Version = "1.6.2";
+		public const string Version = "1.7.0";
 
 		private static ConfigFile cfg;
 		private static ManualLogSource log;
@@ -42,6 +42,7 @@ namespace SkillsPackMod
 			new[] { "Thief", "Thief: lock pick sets, bolt cutters, gloves and shoes, percentage lockpicking, heat, fences, pickpocketing and shoplifting." },
 			new[] { "SaunaAssist", "Sauna Assist: auto-l\u00f6yly, an overheat guard, a sauna HUD and a Sauna skill farm mode." },
 			new[] { "SkillScroll", "Skill Scroll: the Character tab scrolls (wheel, drag and a thin bar) when you have more skills than fit." },
+			new[] { "SmartTypewriter", "Smart Typewriter (experimental): a better Typewriter workstation with faster crafting, better quality and far fewer failures. Off by default.", "off" },
 		};
 
 		private static void Init()
@@ -50,7 +51,7 @@ namespace SkillsPackMod
 			log = BepInEx.Logging.Logger.CreateLogSource("Skills Pack");
 			cfg = new ConfigFile(Path.Combine(Paths.ConfigPath, "JuanBerta.Obenseuer.SkillsPack.cfg"), true);
 			foreach (string[] s in Skills)
-				switches[s[0]] = cfg.Bind("Skills", s[0], true, s[1] + " Off: this skill isn't loaded (needs a game restart). Its progress stays in your saves.");
+				switches[s[0]] = cfg.Bind("Skills", s[0], s.Length < 3 || s[2] != "off", s[1] + " Off: this skill isn't loaded (needs a game restart). Its progress stays in your saves.");
 			log.LogInfo("Obenseuer Skills Pack " + Version + " loaded.");
 			WarnAboutOldDlls();
 		}
