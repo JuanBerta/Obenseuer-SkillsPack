@@ -193,7 +193,8 @@ namespace SmartTypewriterMod
 			bp.skill = PlayerStats.PlayerSkillType.Electronics;
 			bp.minimumSkill = 5;
 			bp.resourceItems = new List<Furniture.ReseourceItem>();
-			bp.resourceItems.Add(new Furniture.ReseourceItem { furniture = orig, amount = 1 });
+			// the tooltip reads .item.Item of every entry, so a furniture entry needs an (empty) item reference too, as the game's own blueprints have
+			bp.resourceItems.Add(new Furniture.ReseourceItem { furniture = orig, item = new ItemReference((Item)null), amount = 1 });
 			AddResource(bp.resourceItems, 10540, 1);   // Industrial Fuse
 			AddResource(bp.resourceItems, 14240, 5);   // Plastic Filament (the casing)
 			AddResource(bp.resourceItems, 15770, 5);   // Copper Wire
