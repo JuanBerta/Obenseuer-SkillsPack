@@ -42,6 +42,7 @@ namespace SkillsPackMod
 			new[] { "Thief", "Thief: lock pick sets, bolt cutters, gloves and shoes, percentage lockpicking, heat, fences, pickpocketing and shoplifting." },
 			new[] { "SaunaAssist", "Sauna Assist: auto-l\u00f6yly, an overheat guard, a sauna HUD and a Sauna skill farm mode." },
 			new[] { "SkillScroll", "Skill Scroll: the Character tab scrolls (wheel, drag and a thin bar) when you have more skills than fit." },
+			new[] { "ExpectationHud", "Expectation HUD: a small overlay with your expectation level, a bar and its trend, next to any HUD. On by default.", "on" },
 			new[] { "HealthRegen", "Health Regen: your health recovers slowly on its own, faster while you sleep. On by default.", "on" },
 			new[] { "SmartTypewriter", "Smart Typewriter (experimental): a better Typewriter workstation with faster crafting, better quality and far fewer failures. On by default.", "on" },
 		};
