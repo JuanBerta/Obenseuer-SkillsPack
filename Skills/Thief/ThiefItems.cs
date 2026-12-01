@@ -100,6 +100,7 @@ namespace ThiefMod
 			try { r.Appearance.LoadSprite(); } catch (Exception) { }
 			r.SetItems();
 			RecipeDatabase.Recipes.Add(r);
+			ThiefPlugin.Log.LogInfo("Thief recipe " + id + " '" + name + "': station type " + r.Type + ", skill " + r.RelevantSkill + ", " + input.Count + " ingredient(s), result " + (output.Count > 0 ? "ok" : "MISSING") + ".");
 		}
 	}
 }

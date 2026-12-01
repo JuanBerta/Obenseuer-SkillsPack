@@ -42,14 +42,15 @@ namespace ThiefMod
 		internal static ThiefSave Save { get { return SkillHost.Save as ThiefSave; } }
 		internal static BepInEx.Logging.ManualLogSource Log;
 
-		internal static ConfigEntry<bool> WearSlotsOn, WornOnly, AddItems, Percent, ShowChance, ShowHeat, HeatOn, FencesOn, Pickpocket, Shoplift;
+		internal static ConfigEntry<bool> SellInShops, WearSlotsOn, WornOnly, AddItems, Percent, ShowChance, ShowHeat, HeatOn, FencesOn, Pickpocket, Shoplift;
 		internal static ConfigEntry<float> MinChance, MaxChance;
 		internal static ConfigEntry<float> HeatPerSeverity, HeatDecayPerDay, ShopMarkup, FencePriceCut, GlovesHeatCut, BagHeatCut, ShoesNoiseCut;
 		internal static ConfigEntry<float> FenceBonus, FenceRepPerOc;
 		internal static ConfigEntry<KeyboardShortcut> PickpocketKey, ShopliftKey;
 		internal static ConfigEntry<float> PpBase, PpSleeping, PpGloves, PpShoes, PpMinOc, PpMaxOc, PpHeat, PpDistance;
 		internal static ConfigEntry<float> SlBase, SlGloves, SlShoes, SlBag, SlMaxValue, SlHeat;
-		internal static ConfigEntry<int> PpSeverity, SlSeverity;
+		internal static ConfigEntry<int> PpSeverity, SlSeverity, StockSets, StockMaster, StockCutters, StockGear, StockBag;
+		internal static ConfigEntry<string> ShopScenes;
 		internal static readonly List<Tool> Tools = new List<Tool>();
 
 		private static ConfigDescription D(string text, int order, AcceptableValueBase range = null) { return CustomSkill.D(text, order, range); }
@@ -82,6 +83,13 @@ namespace ThiefMod
 			AddItems = cfg.Bind("General", "AddItems", true, D("Add the Thief items (lock pick sets, bolt cutters, stealth bag, gloves, soft-soled shoes) and their recipes. Turn off to stop them being added; items already in a save stay as unknown items.", 100));
 			WearSlotsOn = cfg.Bind("General", "WearSlots", true, D("Use the two spare slots at the top of the equipment column: Soft-soled Shoes in the first, Thief's Gloves in the second.", 95));
 			WornOnly = cfg.Bind("General", "WornOnly", true, D("The gloves and shoes only count while worn in their slots. Off = carrying them in the bag is enough, as before.", 94));
+			SellInShops = cfg.Bind("Shops", "SellInShops", true, D("Item shops of the tenement zone and the bazaar sell the Thief items (see ShopScenes). They are added to a shop's stock once per in-game day, if it does not have them.", 100));
+			ShopScenes = cfg.Bind("Shops", "ShopScenes", "tenement-general-store,tenement-contractor,o-market,omarket", D("Item shops that sell the Thief items, by part of the scene name (comma separated, spaces and dashes are the same). The log lists every item shop it sees as 'Item shop seen: ...'.", 95));
+			StockSets = cfg.Bind("Shops", "LockPickSets", 2, D("Lock Pick Sets kept in stock (0 = not sold).", 90, new AcceptableValueRange<int>(0, 20)));
+			StockMaster = cfg.Bind("Shops", "MasterLockPickSets", 1, D("Master Lock Pick Sets kept in stock.", 85, new AcceptableValueRange<int>(0, 20)));
+			StockCutters = cfg.Bind("Shops", "BoltCutters", 1, D("Bolt Cutters kept in stock.", 80, new AcceptableValueRange<int>(0, 20)));
+			StockGear = cfg.Bind("Shops", "GlovesAndShoes", 1, D("Thief's Gloves and Soft-soled Shoes kept in stock (each).", 75, new AcceptableValueRange<int>(0, 20)));
+			StockBag = cfg.Bind("Shops", "StealthBags", 1, D("Stealth Bags kept in stock.", 70, new AcceptableValueRange<int>(0, 20)));
 			Percent = cfg.Bind("Lockpicking", "PercentageLockpicking", true, D("Lockpicking is a percentage roll: no minigame. The lock shows your chance, the pick works by itself and the roll decides.", 100));
 			ShowChance = cfg.Bind("Lockpicking", "ShowChance", true, D("Show the exact chance on the lock instead of Easy / Difficult.", 90));
 			MinChance = cfg.Bind("Lockpicking", "MinChance", 0.02f, D("Lowest chance of a try working.", 80, new AcceptableValueRange<float>(0f, 0.5f)));
@@ -137,6 +145,7 @@ namespace ThiefMod
 			try
 			{
 				if (Time.unscaledTime >= nextEnsure) { nextEnsure = Time.unscaledTime + 2f; if (AddItems != null && AddItems.Value) ThiefItems.Ensure(); WearSlots.Ensure(); }
+				ThiefShops.Tick();
 				Steal.Tick();
 			}
 			catch (Exception e) { Logger.LogWarning("Thief: " + e.Message); }
