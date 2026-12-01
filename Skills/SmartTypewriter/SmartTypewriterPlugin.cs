@@ -28,7 +28,7 @@ namespace SmartTypewriterMod
 
 		internal static ConfigEntry<float> Quality, FailMultiplier;
 		internal static ConfigEntry<int> PriceOC, PriceRM, StockAmount, ProcessMinutes, Simultaneous;
-		internal static ConfigEntry<float> MaterialSaving;
+		internal static ConfigEntry<float> MaterialSaving, QualityBonus;
 		internal static ConfigEntry<bool> SellInShops, GiveBlueprint, CustomModel, FlipModel;
 		internal static ConfigEntry<string> ShopScenes;
 
@@ -53,6 +53,7 @@ namespace SmartTypewriterMod
 			FailMultiplier = Config.Bind("Workstation", "FailChanceMultiplier", 0.25f, new ConfigDescription("Multiplies the base fail chance of recipes made on the Smart Typewriter. 0.25 = a quarter, so Forge Certificate (80% base) fails about 15% of the time before your skill is counted. 1 = no extra cut.", new AcceptableValueRange<float>(0f, 1f)));
 			PriceOC = Config.Bind("Shop", "PriceOC", 0, new ConfigDescription("Shop price of the Smart Typewriter in OC. The normal Typewriter costs 400 OC. Leave at 0 to charge only RM.", new AcceptableValueRange<int>(0, 1000000)));
 			PriceRM = Config.Bind("Shop", "PriceRM", 12000, new ConfigDescription("Shop price of the Smart Typewriter in RM, the most expensive machine in the game. 0 = no RM price.", new AcceptableValueRange<int>(0, 1000000)));
+			QualityBonus = Config.Bind("Workstation", "OutputQualityBonus", 1.5f, new ConfigDescription("Extra multiplier on the quality of what the Smart Typewriter makes (on top of EquipmentQuality). 1 = none. The result is capped at 200% by the game.", new AcceptableValueRange<float>(1f, 5f)));
 			Simultaneous = Config.Bind("Workstation", "Simultaneous", 10, new ConfigDescription("How many crafts the Smart Typewriter works on at the same time (the Typewriter does 1).", new AcceptableValueRange<int>(1, 50)));
 			MaterialSaving = Config.Bind("Blueprint", "MaterialSaving", 0.2f, new ConfigDescription("Share taken off the blueprint's materials (0.2 = 20% fewer, rounded down; a material needed only once stays at 1).", new AcceptableValueRange<float>(0f, 0.9f)));
 			SellInShops = Config.Bind("Shop", "SellInShops", true, "Furniture shops sell the Smart Typewriter (see ShopScenes).");
@@ -388,6 +389,18 @@ namespace SmartTypewriterMod
 				if (!Ensure()) return true;
 				__result = addressableAssetPath == FurniturePath ? (ScriptableObject)Smart : Blueprint;
 				return __result == null;
+			}
+
+			// better quality of the paperwork made on the Smart Typewriter
+			[HarmonyPatch(typeof(PlayerStats), "SkillQuality", new Type[] { typeof(PlayerStats.PlayerSkillType), typeof(float), typeof(float), typeof(float), typeof(float), typeof(bool) })]
+			[HarmonyPrefix]
+			private static void QualityPrefix(ref float equipmentQuality)
+			{
+				try
+				{
+					if (Quality != null && QualityBonus != null && Mathf.Abs(equipmentQuality - Quality.Value) < 0.0005f) equipmentQuality *= QualityBonus.Value;
+				}
+				catch (Exception) { }
 			}
 
 			// the extra cut in fail chance, for recipes made on a station with the Smart Typewriter's quality
