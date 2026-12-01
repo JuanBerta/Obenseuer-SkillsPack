@@ -15,6 +15,7 @@ Skill mods for Obenseuer in one BepInEx 6 mod. It replaces the separate Scavenge
 | **XP Tiers** | Recipe skill XP scales with how valuable the result is (4 tiers, planting included); mining, jobs, sauna, drinking and furniture blueprints give several times more XP. Every number is a setting. |
 | **Sauna Assist** | Throws water on the stones for you (auto-löyly) and keeps the löyly at a level you set. An overheat guard stops before the heat hurts you (it scales with your Sauna skill) and can switch the stove off. A small HUD shows temperature, löyly and overheat. Farm mode aims for a higher löyly so Sauna skill grows as fast as is safe. Insert toggles auto-löyly, End farm mode. |
 | **Smart Typewriter** (experimental, on by default) | A better Typewriter workstation: the same Paperwork recipes, about twice as fast, better quality and far fewer failures (Forge Certificate fails about 16% instead of 80% before skill), 10 crafts at once and better quality. Costs 12000 RM in the tenement and bazaar furniture shops, or craft it from a blueprint. Switch it on in the Skills Pack config. |
+| **Health Regen** (on by default) | Your health recovers slowly on its own (1 point per game hour, double while sleeping), unless you are bleeding, starving, dehydrated or exhausted. All settings in its config file. |
 | **Skill Scroll** | The Character tab scrolls (mouse wheel, drag, thin scroll bar) when you have more skills than fit, so none fall off the bottom of the panel. |
 
 ## Coming from the separate mods
