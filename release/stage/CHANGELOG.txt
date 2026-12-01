@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+- New (experimental, on by default): Smart Typewriter. A Typewriter workstation that makes the same Paperwork recipes plus the certificate recipes (it has the Special modifier), about twice as fast, with better output quality (OutputQualityBonus), a much lower fail chance (FailChanceMultiplier 0.25; Forge Certificate about 16% instead of 80% before skill) and 10 crafts at the same time (Simultaneous).
+- It costs 12000 RM (PriceRM) in the furniture shops of the tenement zone (Mobelmann Furnitures, Jonasson's Shop) and the bazaar (Commercial Furniture Shop, Flea Market). Shops carry it in their stock lists, so the game restocks it and Special Orders can order it.
+- You also get its blueprint: a Typewriter, an Industrial Fuse, 4 Plastic Filament, 4 Copper Wire, 8 Electronic Waste, 1 Computer Parts, 2 Electronic Parts and 3 Electrical Components (MaterialSaving 20%), Electronics skill 5, 12 in-game hours. Recipe idea from a Discord player.
+- Own 3D model made in Blender after a modern e-ink writing machine, in the game's worn style (CustomModel, FlipModel; the placement preview uses it too).
+- Turn it off with SmartTypewriter = false in the Skills Pack config. A save with a Smart Typewriter in it needs the module switched on to load it. Every number is a setting.
+- Made with AI assistance (Claude).
+
 ## 1.6.1
 - Skill Scroll: fixed the bottom edge of the scrolling window. It was taken from the bottom of the whole screen, so nothing needed scrolling. It now uses the dark panel behind the skill list.
 
