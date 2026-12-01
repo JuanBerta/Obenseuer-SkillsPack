@@ -84,7 +84,7 @@ namespace ThiefMod
 			WearSlotsOn = cfg.Bind("General", "WearSlots", true, D("Use the two spare slots at the top of the equipment column: Soft-soled Shoes in the first, Thief's Gloves in the second.", 95));
 			WornOnly = cfg.Bind("General", "WornOnly", true, D("The gloves and shoes only count while worn in their slots. Off = carrying them in the bag is enough, as before.", 94));
 			SellInShops = cfg.Bind("Shops", "SellInShops", true, D("Item shops of the tenement zone and the bazaar sell the Thief items (see ShopScenes). They are added to a shop's stock once per in-game day, if it does not have them.", 100));
-			ShopScenes = cfg.Bind("Shops", "ShopScenes", "tenement-general-store,tenement-contractor,o-market,omarket", D("Item shops that sell the Thief items, by part of the scene name (comma separated, spaces and dashes are the same). The log lists every item shop it sees as 'Item shop seen: ...'.", 95));
+			ShopScenes = cfg.Bind("Shops", "ShopScenes", "tenement-general-store,o-market,omarket", D("Item shops that sell the Thief items, by part of the scene name (comma separated, spaces and dashes are the same). The log lists every item shop it sees as 'Item shop seen: ...'.", 95));
 			StockSets = cfg.Bind("Shops", "LockPickSets", 2, D("Lock Pick Sets kept in stock (0 = not sold).", 90, new AcceptableValueRange<int>(0, 20)));
 			StockMaster = cfg.Bind("Shops", "MasterLockPickSets", 1, D("Master Lock Pick Sets kept in stock.", 85, new AcceptableValueRange<int>(0, 20)));
 			StockCutters = cfg.Bind("Shops", "BoltCutters", 1, D("Bolt Cutters kept in stock.", 80, new AcceptableValueRange<int>(0, 20)));

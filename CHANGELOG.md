@@ -2,6 +2,7 @@
 
 ## 1.7.1 (not released yet)
 - Thief: Soft-soled Shoes and Thief's Gloves are now worn. They use the two spare slots at the top of the equipment column (shoes first, gloves second), with their own slot pictures. Their effects (less noise, less heat, better pickpocket and shoplifting chances) only count while worn (WearSlots and WornOnly settings; turn WornOnly off to count them in the bag as before).
+- Thief: each item has its own picture in the game's style (they used the pictures of the items they were copied from).
 - Thief: the items are sold in item shops of the tenement zone and the bazaar (new Shops settings: ShopScenes and how many of each). Each in-game day a shop that is loaded and does not have them gets a few. The log lists every item shop it sees, so more can be added.
 
 ## 1.7.0

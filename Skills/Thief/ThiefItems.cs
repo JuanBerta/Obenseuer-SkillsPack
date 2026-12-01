@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using UnityEngine;
 
 namespace ThiefMod
 {
@@ -51,7 +52,21 @@ namespace ThiefMod
 			if (roll != null) list.Add(Clone(roll, ThiefPlugin.ShoesId, "Soft-soled Shoes", 240, "Quiet shoes. Wear them in the shoe slot (top of the equipment column) to silence a share of your noise and move better around people.", new[] { WearSlots.ShoesCat, "Thief Gear" }, 1));
 			foreach (Item it in list)
 				if (it != null && it.ID >= ThiefPlugin.SetId && it.ID <= ThiefPlugin.ShoesId)
+				{
 					try { ItemDatabase.LoadItemReferencedAssets(it); } catch (Exception) { }
+					// own picture (the clone must not share the original's appearance, or its icon would change too)
+					try
+					{
+						Sprite icon = ThiefIcons.For(it.ID);
+						if (icon != null && it.Appearance != null)
+						{
+							it.Appearance = it.Appearance.Copy();
+							it.Appearance.SpritePath = null;
+							it.Appearance.Sprite = icon;
+						}
+					}
+					catch (Exception e) { ThiefPlugin.Log.LogWarning("Thief icon: " + e.Message); }
+				}
 			ThiefPlugin.Log.LogInfo("Thief: items added (Lock Pick Set, Master Lock Pick Set, Bolt Cutters, Stealth Bag, Thief's Gloves, Soft-soled Shoes). Crowbar can now open locks.");
 		}
 
