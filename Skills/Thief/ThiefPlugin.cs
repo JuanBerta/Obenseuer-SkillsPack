@@ -42,7 +42,7 @@ namespace ThiefMod
 		internal static ThiefSave Save { get { return SkillHost.Save as ThiefSave; } }
 		internal static BepInEx.Logging.ManualLogSource Log;
 
-		internal static ConfigEntry<bool> AddItems, Percent, ShowChance, ShowHeat, HeatOn, FencesOn, Pickpocket, Shoplift;
+		internal static ConfigEntry<bool> WearSlotsOn, WornOnly, AddItems, Percent, ShowChance, ShowHeat, HeatOn, FencesOn, Pickpocket, Shoplift;
 		internal static ConfigEntry<float> MinChance, MaxChance;
 		internal static ConfigEntry<float> HeatPerSeverity, HeatDecayPerDay, ShopMarkup, FencePriceCut, GlovesHeatCut, BagHeatCut, ShoesNoiseCut;
 		internal static ConfigEntry<float> FenceBonus, FenceRepPerOc;
@@ -80,6 +80,8 @@ namespace ThiefMod
 		private static void Bind(ConfigFile cfg)
 		{
 			AddItems = cfg.Bind("General", "AddItems", true, D("Add the Thief items (lock pick sets, bolt cutters, stealth bag, gloves, soft-soled shoes) and their recipes. Turn off to stop them being added; items already in a save stay as unknown items.", 100));
+			WearSlotsOn = cfg.Bind("General", "WearSlots", true, D("Use the two spare slots at the top of the equipment column: Soft-soled Shoes in the first, Thief's Gloves in the second.", 95));
+			WornOnly = cfg.Bind("General", "WornOnly", true, D("The gloves and shoes only count while worn in their slots. Off = carrying them in the bag is enough, as before.", 94));
 			Percent = cfg.Bind("Lockpicking", "PercentageLockpicking", true, D("Lockpicking is a percentage roll: no minigame. The lock shows your chance, the pick works by itself and the roll decides.", 100));
 			ShowChance = cfg.Bind("Lockpicking", "ShowChance", true, D("Show the exact chance on the lock instead of Easy / Difficult.", 90));
 			MinChance = cfg.Bind("Lockpicking", "MinChance", 0.02f, D("Lowest chance of a try working.", 80, new AcceptableValueRange<float>(0f, 0.5f)));
@@ -96,9 +98,9 @@ namespace ThiefMod
 			HeatDecayPerDay = cfg.Bind("Heat", "DecayPerDay", 12f, D("Heat lost each in-game day.", 70, new AcceptableValueRange<float>(0f, 100f)));
 			ShopMarkup = cfg.Bind("Heat", "ShopMarkup", 0.4f, D("Shops charge up to this much more at 100 heat (0.4 = +40%).", 60, new AcceptableValueRange<float>(0f, 2f)));
 			FencePriceCut = cfg.Bind("Heat", "FencePriceCut", 0.4f, D("Fences pay up to this much less for stolen goods at 100 heat.", 50, new AcceptableValueRange<float>(0f, 0.9f)));
-			GlovesHeatCut = cfg.Bind("Heat", "GlovesHeatCut", 0.3f, D("Carrying Thief's Gloves cuts the heat you gain by this share (no fingerprints).", 40, new AcceptableValueRange<float>(0f, 1f)));
+			GlovesHeatCut = cfg.Bind("Heat", "GlovesHeatCut", 0.3f, D("Wearing Thief's Gloves cuts the heat you gain by this share (no fingerprints).", 40, new AcceptableValueRange<float>(0f, 1f)));
 			BagHeatCut = cfg.Bind("Heat", "BagHeatCut", 0.25f, D("Wearing the Stealth Bag cuts the heat you gain from theft by this share.", 30, new AcceptableValueRange<float>(0f, 1f)));
-			ShoesNoiseCut = cfg.Bind("Heat", "ShoesNoiseCut", 0.5f, D("Carrying Soft-soled Shoes stops this share of the noises you make.", 20, new AcceptableValueRange<float>(0f, 1f)));
+			ShoesNoiseCut = cfg.Bind("Heat", "ShoesNoiseCut", 0.5f, D("Wearing Soft-soled Shoes stops this share of the noises you make.", 20, new AcceptableValueRange<float>(0f, 1f)));
 
 			FencesOn = cfg.Bind("Fences", "Enabled", true, D("Traders who buy stolen goods are fences: sell them stolen items to build a rapport and get better prices.", 100));
 			FenceBonus = cfg.Bind("Fences", "BonusAtMaxRapport", 0.5f, D("At full rapport a fence pays this much more for stolen goods (0.5 = +50%).", 90, new AcceptableValueRange<float>(0f, 2f)));
@@ -109,8 +111,8 @@ namespace ThiefMod
 			PpDistance = cfg.Bind("Pickpocketing", "MaxDistance", 1.8f, D("How close you must be, in meters.", 90, new AcceptableValueRange<float>(0.5f, 5f)));
 			PpBase = cfg.Bind("Pickpocketing", "BaseChance", 0.3f, D("Chance before skill, sleep, gear and state.", 85, new AcceptableValueRange<float>(0f, 1f)));
 			PpSleeping = cfg.Bind("Pickpocketing", "SleepingBonus", 0.4f, D("Added chance when the person is asleep.", 80, new AcceptableValueRange<float>(0f, 1f)));
-			PpGloves = cfg.Bind("Pickpocketing", "GlovesBonus", 0.08f, D("Added chance while carrying Thief's Gloves.", 75, new AcceptableValueRange<float>(0f, 1f)));
-			PpShoes = cfg.Bind("Pickpocketing", "ShoesBonus", 0.08f, D("Added chance while carrying Soft-soled Shoes.", 70, new AcceptableValueRange<float>(0f, 1f)));
+			PpGloves = cfg.Bind("Pickpocketing", "GlovesBonus", 0.08f, D("Added chance while wearing Thief's Gloves.", 75, new AcceptableValueRange<float>(0f, 1f)));
+			PpShoes = cfg.Bind("Pickpocketing", "ShoesBonus", 0.08f, D("Added chance while wearing Soft-soled Shoes.", 70, new AcceptableValueRange<float>(0f, 1f)));
 			PpMinOc = cfg.Bind("Pickpocketing", "MinLoot", 4f, D("Smallest haul in OC.", 65, new AcceptableValueRange<float>(1f, 1000f)));
 			PpMaxOc = cfg.Bind("Pickpocketing", "MaxLoot", 40f, D("Biggest haul in OC.", 60, new AcceptableValueRange<float>(1f, 5000f)));
 			PpHeat = cfg.Bind("Pickpocketing", "HeatOnSuccess", 2f, D("Heat gained for a clean pickpocket.", 55, new AcceptableValueRange<float>(0f, 50f)));
@@ -119,8 +121,8 @@ namespace ThiefMod
 			Shoplift = cfg.Bind("Shoplifting", "Enabled", true, D("With a shop open, press the key to try to palm something from the shelf.", 100));
 			ShopliftKey = cfg.Bind("Shoplifting", "Key", new KeyboardShortcut(KeyCode.Delete), D("Shoplift key (works while a trader's window is open).", 95));
 			SlBase = cfg.Bind("Shoplifting", "BaseChance", 0.35f, D("Chance before gear and the value of the item.", 90, new AcceptableValueRange<float>(0f, 1f)));
-			SlGloves = cfg.Bind("Shoplifting", "GlovesBonus", 0.05f, D("Added chance while carrying Thief's Gloves.", 80, new AcceptableValueRange<float>(0f, 1f)));
-			SlShoes = cfg.Bind("Shoplifting", "ShoesBonus", 0.05f, D("Added chance while carrying Soft-soled Shoes.", 70, new AcceptableValueRange<float>(0f, 1f)));
+			SlGloves = cfg.Bind("Shoplifting", "GlovesBonus", 0.05f, D("Added chance while wearing Thief's Gloves.", 80, new AcceptableValueRange<float>(0f, 1f)));
+			SlShoes = cfg.Bind("Shoplifting", "ShoesBonus", 0.05f, D("Added chance while wearing Soft-soled Shoes.", 70, new AcceptableValueRange<float>(0f, 1f)));
 			SlBag = cfg.Bind("Shoplifting", "BagBonus", 0.15f, D("Added chance while wearing the Stealth Bag.", 60, new AcceptableValueRange<float>(0f, 1f)));
 			SlMaxValue = cfg.Bind("Shoplifting", "MaxItemValue", 400f, D("Items worth more than this (OC) cannot be palmed. Pricier items are harder: the chance falls with value.", 50, new AcceptableValueRange<float>(10f, 10000f)));
 			SlHeat = cfg.Bind("Shoplifting", "HeatOnSuccess", 3f, D("Heat gained for a clean theft.", 40, new AcceptableValueRange<float>(0f, 50f)));
@@ -134,7 +136,7 @@ namespace ThiefMod
 			SkillHost.Tick();
 			try
 			{
-				if (Time.unscaledTime >= nextEnsure) { nextEnsure = Time.unscaledTime + 2f; if (AddItems != null && AddItems.Value) ThiefItems.Ensure(); }
+				if (Time.unscaledTime >= nextEnsure) { nextEnsure = Time.unscaledTime + 2f; if (AddItems != null && AddItems.Value) ThiefItems.Ensure(); WearSlots.Ensure(); }
 				Steal.Tick();
 			}
 			catch (Exception e) { Logger.LogWarning("Thief: " + e.Message); }

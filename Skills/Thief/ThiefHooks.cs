@@ -25,8 +25,10 @@ namespace ThiefMod
 			}
 		}
 
-		internal static bool Gloves { get { return Carries(ThiefPlugin.GlovesId); } }
-		internal static bool Shoes { get { return Carries(ThiefPlugin.ShoesId); } }
+		// worn in their own slots (carrying is enough only if the slots are switched off or WornOnly is off)
+		internal static bool Gloves { get { return WearSlots.Worn(1, ThiefPlugin.GlovesId) || (!NeedWorn && Carries(ThiefPlugin.GlovesId)); } }
+		internal static bool Shoes { get { return WearSlots.Worn(0, ThiefPlugin.ShoesId) || (!NeedWorn && Carries(ThiefPlugin.ShoesId)); } }
+		private static bool NeedWorn { get { return ThiefPlugin.WearSlotsOn != null && ThiefPlugin.WearSlotsOn.Value && ThiefPlugin.WornOnly != null && ThiefPlugin.WornOnly.Value; } }
 	}
 
 	internal static class Heat

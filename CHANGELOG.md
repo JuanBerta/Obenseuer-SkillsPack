@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1 (not released yet)
+- Thief: Soft-soled Shoes and Thief's Gloves are now worn. They use the two spare slots at the top of the equipment column (shoes first, gloves second), with their own slot pictures. Their effects (less noise, less heat, better pickpocket and shoplifting chances) only count while worn (WearSlots and WornOnly settings; turn WornOnly off to count them in the bag as before).
+
 ## 1.7.0
 - New (experimental, on by default): Smart Typewriter. A Typewriter workstation that makes the same Paperwork recipes plus the certificate recipes (it has the Special modifier), about twice as fast, with better output quality (OutputQualityBonus), a much lower fail chance (FailChanceMultiplier 0.25; Forge Certificate about 16% instead of 80% before skill) and 10 crafts at the same time (Simultaneous).
 - It costs 12000 RM (PriceRM) in the furniture shops of the tenement zone (Mobelmann Furnitures, Jonasson's Shop) and the bazaar (Commercial Furniture Shop, Flea Market). Shops carry it in their stock lists, so the game restocks it and Special Orders can order it.

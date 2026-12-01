@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -47,8 +47,8 @@ namespace ThiefMod
 			list.Add(Clone(pick, ThiefPlugin.MasterId, "Master Lock Pick Set", 520, "Hand-ground steel picks in a leather roll. The best way to open a lock quietly.", new[] { "Lockpick", "Wieldable Primary" }, 3));
 			list.Add(Clone(crow, ThiefPlugin.CuttersId, "Bolt Cutters", 260, "Snaps padlocks and chains in seconds. Very loud. Counts as a pick.", new[] { "Tools", "Lockpick", "Wieldable Primary" }, 1));
 			if (bag != null) list.Add(Clone(bag, ThiefPlugin.BagId, "Stealth Bag", 2200, "A dull, padded backpack that muffles what is inside. Wear it in the backpack slot to run cooler (less heat from theft) and palm more from shelves.", new[] { "Backpack", "Storage" }, 1));
-			if (cloth != null) list.Add(Clone(cloth, ThiefPlugin.GlovesId, "Thief's Gloves", 180, "Thin dark gloves. Carry them for less heat from crimes and a better touch when picking pockets.", new[] { "Thief Gear" }, 1));
-			if (roll != null) list.Add(Clone(roll, ThiefPlugin.ShoesId, "Soft-soled Shoes", 240, "Quiet shoes. Carry them to silence a share of your noise and move better around people.", new[] { "Thief Gear" }, 1));
+			if (cloth != null) list.Add(Clone(cloth, ThiefPlugin.GlovesId, "Thief's Gloves", 180, "Thin dark gloves. Wear them in the glove slot (top of the equipment column) for less heat from crimes and a better touch when picking pockets.", new[] { WearSlots.GlovesCat, "Thief Gear" }, 1));
+			if (roll != null) list.Add(Clone(roll, ThiefPlugin.ShoesId, "Soft-soled Shoes", 240, "Quiet shoes. Wear them in the shoe slot (top of the equipment column) to silence a share of your noise and move better around people.", new[] { WearSlots.ShoesCat, "Thief Gear" }, 1));
 			foreach (Item it in list)
 				if (it != null && it.ID >= ThiefPlugin.SetId && it.ID <= ThiefPlugin.ShoesId)
 					try { ItemDatabase.LoadItemReferencedAssets(it); } catch (Exception) { }
