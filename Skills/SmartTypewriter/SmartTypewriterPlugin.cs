@@ -80,6 +80,15 @@ namespace SmartTypewriterMod
 					// every few seconds: the furniture shops that are loaded carry our stock list (Special Orders reads it before you ever open the shop)
 					nextShopScan = Time.unscaledTime + 5f;
 					if (SellInShops.Value) foreach (FurnitureShop fs in UnityEngine.Object.FindObjectsOfType<FurnitureShop>()) EnsureList(fs);
+					foreach (manufacturing mf in UnityEngine.Object.FindObjectsOfType<manufacturing>())
+					{
+						if (mf == null || string.IsNullOrEmpty(mf.ManuName) || mf.ManuName.IndexOf("Smart Typewriter", StringComparison.OrdinalIgnoreCase) < 0) continue;
+						if (mf.AllowSimultaneous != Simultaneous.Value)
+						{
+							Log.LogInfo("Smart Typewriter in the world had " + mf.AllowSimultaneous + " simultaneous crafts, set to " + Simultaneous.Value + ".");
+							mf.AllowSimultaneous = Simultaneous.Value;
+						}
+					}
 				}
 				if (!GiveBlueprint.Value || Time.unscaledTime < nextGrant) return;
 				nextGrant = Time.unscaledTime + 3f;
