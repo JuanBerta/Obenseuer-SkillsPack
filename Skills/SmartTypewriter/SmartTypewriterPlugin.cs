@@ -58,7 +58,7 @@ namespace SmartTypewriterMod
 			GiveBlueprint = Config.Bind("Blueprint", "GiveBlueprint", true, "You get the Smart Typewriter blueprint automatically in game. Building it needs a Typewriter, an Industrial Fuse, 5 Plastic Filament, 5 Copper Wire, 10 Electronic Waste, 1 Computer Parts, 3 Electronic Parts, 4 Electrical Components and Electronics skill 5.");
 			ProcessMinutes = Config.Bind("Blueprint", "BuildMinutes", 720, new ConfigDescription("In-game minutes it takes to build one.", new AcceptableValueRange<int>(1, 2000)));
 			CustomModel = Config.Bind("Model", "CustomModel", true, "Give the Smart Typewriter its own look (graphite body, copper trim, cream keys, e-ink screen) instead of the normal Typewriter's model. If it ever looks wrong, turn this off.");
-			FlipModel = Config.Bind("Model", "FlipModel", false, "Turn the custom model around 180 degrees, if its keyboard faces the wrong way when placed.");
+			FlipModel = Config.Bind("Model", "FlipModel", true, "Turn the custom model around 180 degrees, if its keyboard faces the wrong way when placed.");
 			LoadSeeded();
 			SafePatch.All(typeof(Hooks), "JuanBerta.Obenseuer.SmartTypewriter.hooks", Logger);
 			Logger.LogInfo("Smart Typewriter (experimental) loaded.");
