@@ -130,6 +130,8 @@ namespace SmartTypewriterMod
 					cb.EquipmentQuality = Quality.Value;
 					manufacturing mf = cb as manufacturing;
 					if (mf != null) mf.AllowSimultaneous = Simultaneous.Value;
+					if (!string.IsNullOrEmpty(cb.ManuName) && cb.ManuName.IndexOf("Smart", StringComparison.OrdinalIgnoreCase) < 0) cb.ManuName = cb.ManuName.Replace("Typewriter", "Smart Typewriter");
+					Log.LogInfo("Smart Typewriter crafting part: " + cb.GetType().Name + " on " + cb.gameObject.name + ", simultaneous crafts " + (mf != null ? mf.AllowSimultaneous.ToString() : "n/a (not a manufacturing station)") + ", modifiers " + cb.Modifiers.Count + ".");
 					// the certificate recipes need the Special modifier (the Typewriter only has Crude); keep every recipe the Typewriter makes
 					if (cb.Modifiers == null) cb.Modifiers = new List<RecipeCondition>();
 					if (!cb.Modifiers.Contains(RecipeCondition.Special)) cb.Modifiers.Add(RecipeCondition.Special);
