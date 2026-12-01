@@ -156,6 +156,10 @@ namespace SmartTypewriterMod
 					catch (Exception e) { Log.LogWarning("Custom model: " + e.Message); }
 				}
 				f.prefab = tpl;
+				// the placement ghost and the shop/inventory display have their own prefabs: give them the same look
+				f.previewPrefab = SmartLook(orig.previewPrefab, holder, "Smart Typewriter (preview)");
+				f.customDisplayPrefab = SmartLook(orig.customDisplayPrefab, holder, "Smart Typewriter (display)");
+				if (orig.alternativePrefabs != null && orig.alternativePrefabs.Length > 0) Log.LogInfo("The Typewriter has " + orig.alternativePrefabs.Length + " alternative prefab(s); they keep the Typewriter look.");
 				if (crafting == 0) Log.LogWarning("No crafting component found on the Typewriter prefab: the Smart Typewriter will not be faster.");
 
 				Register(f);
@@ -236,6 +240,19 @@ namespace SmartTypewriterMod
 			AddResource(bp.resourceItems, 35120, 3);   // Electronic Parts
 			AddResource(bp.resourceItems, 15730, 4);   // Electrical Components
 			Blueprint = bp;
+		}
+
+		private static GameObject SmartLook(GameObject src, GameObject holder, string name)
+		{
+			if (src == null) return null;
+			try
+			{
+				GameObject c = UnityEngine.Object.Instantiate(src, holder.transform);
+				c.name = name;
+				if (CustomModel.Value && !SmartModel.Apply(c, FlipModel.Value)) Log.LogInfo(name + ": no mesh to replace, kept as it is.");
+				return c;
+			}
+			catch (Exception e) { Log.LogWarning(name + ": " + e.Message); return src; }
 		}
 
 		private static void Register(Furniture f)
