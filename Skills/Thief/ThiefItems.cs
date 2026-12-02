@@ -100,6 +100,26 @@ namespace ThiefMod
 			Make(920105, "Soft-soled Shoes", sewing, 5400, 0.35f, Map(12700, 2f, 12680, 4f), Map(ThiefPlugin.ShoesId, 1f), Map(12680, 3f), ThiefPlugin.ShoesId);
 			Make(920106, "Stealth Bag", sewing, 10800, 0.45f, Map(15480, 1f, 12700, 3f), Map(ThiefPlugin.BagId, 1f), Map(12680, 6f), ThiefPlugin.BagId);
 			ThiefPlugin.Log.LogInfo("Thief: recipes added (Machining: sets, bolt cutters; Sewing: gloves, shoes, bag).");
+			RefreshStations();
+		}
+
+		// A crafting station builds its recipe list once, when it loads. A station that loaded before these recipes were added (it depends on
+		// how fast the save loads) would never list them, so each station already in the scene rebuilds its list now.
+		private static void RefreshStations()
+		{
+			try
+			{
+				MethodInfo update = typeof(CraftingBase).GetMethod("UpdateRecipes", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+				if (update == null) { ThiefPlugin.Log.LogWarning("Thief: CraftingBase.UpdateRecipes not found; stations loaded earlier may miss the new recipes."); return; }
+				int n = 0;
+				foreach (CraftingBase cb in UnityEngine.Object.FindObjectsOfType<CraftingBase>())
+				{
+					if (cb == null || cb.Recipes == null) continue;
+					try { update.Invoke(cb, null); n++; } catch (Exception) { }
+				}
+				ThiefPlugin.Log.LogInfo("Thief: refreshed the recipe list of " + n + " crafting station(s).");
+			}
+			catch (Exception e) { ThiefPlugin.Log.LogWarning("Thief: refreshing stations failed: " + e.Message); }
 		}
 
 		private static void Make(int id, string name, Recipe tpl, int time, float fail, Dictionary<ItemReference, float> input, Dictionary<ItemReference, float> output, Dictionary<ItemReference, float> outFail, int showItem)
