@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.7.1 (not released yet)
-- Fix: the Expectation HUD was drawn on top of the pause menu and loading screens. It now hides on both.
+- Fix: the Expectation HUD was drawn on top of the pause menu and loading screens. It now hides on both. It also stays off while Pocket HUD's list shows your expectations.
 - New (on by default): Expectation HUD. A small separate overlay with your expectation level (0-100), a bar, a rising/falling arrow and what the level currently adds to mood effects. It is its own drawing, so it works with the vanilla HUD and with HUD mods like UI Overhaul without touching them. Position (anchor and offset), size and opacity are settings; hidden while menus are open unless ShowInInventory is on. Switch off with ExpectationHud = false in the Skills Pack config.
 - New (on by default): Health Regen. The game only heals you from items, treatments and some resting activities, so health never recovered on its own. Now it recovers slowly all the time (HealthPerGameHour, 1 by default) and twice as fast while sleeping (SleepMultiplier). No recovery while bleeding, while the game is taking health away over time, when satiety or hydration is under 20 or when you are exhausted (all settings). Turn it off with HealthRegen = false in the Skills Pack config.
 - Thief: Soft-soled Shoes and Thief's Gloves are now worn. They use the two spare slots at the top of the equipment column (shoes first, gloves second), with their own slot pictures. Their effects (less noise, less heat, better pickpocket and shoplifting chances) only count while worn (WearSlots and WornOnly settings; turn WornOnly off to count them in the bag as before).

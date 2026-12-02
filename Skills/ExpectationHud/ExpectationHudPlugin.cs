@@ -87,6 +87,7 @@ namespace ExpectationHudMod
 			{
 				if (PlayerStats.instance == null || GameUIController.instance == null) return;
 				if (!showInMenus.Value && GameUIController.instance.IsAnyMenuOpen()) return;
+				if (AppDomain.CurrentDomain.GetData("Obenseuer.PocketHud.ShowsExpectations") is bool && (bool)AppDomain.CurrentDomain.GetData("Obenseuer.PocketHud.ShowsExpectations")) return;   // Pocket HUD's list already shows them
 				if (PauseMenuShowing() || SaveController.Loading) return;   // it is drawn above the game's own UI, so it must stay off the pause menu and loading screens
 				float s = Mathf.Max(1f, Screen.height / 1080f) * scale.Value;
 				int fs = Mathf.Max(10, Mathf.RoundToInt(15f * s));
