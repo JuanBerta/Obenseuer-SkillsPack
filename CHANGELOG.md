@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.1 (not released yet)
+## 1.7.1
 - Fix: Thief recipes (Lock Pick Set, Master Lock Pick Set, Bolt Cutters, gloves, shoes, bag) could be missing from a crafting station after loading a save. A station builds its recipe list once when it loads, and one that loaded before the recipes were added never showed them. Stations in the scene now rebuild their lists when the recipes are added.
 - Fix: the Expectation HUD was drawn on top of the pause menu and loading screens. It now hides on both. It also stays off while Pocket HUD's list shows your expectations.
 - New (on by default): Expectation HUD. A small separate overlay with your expectation level (0-100), a bar, a rising/falling arrow and what the level currently adds to mood effects. It is its own drawing, so it works with the vanilla HUD and with HUD mods like UI Overhaul without touching them. Position (anchor and offset), size and opacity are settings; hidden while menus are open unless ShowInInventory is on. Switch off with ExpectationHud = false in the Skills Pack config.
