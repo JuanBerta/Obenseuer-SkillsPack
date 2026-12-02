@@ -38,6 +38,24 @@ namespace ExpectationHudMod
 			Logger.LogInfo("Expectation HUD loaded.");
 		}
 
+		// The pause menu keeps the gameplay HUD "visible", so check that the menu itself is on screen (not faded out or disabled).
+		private static PauseMenu pause;
+		private static bool PauseMenuShowing()
+		{
+			try
+			{
+				if (GameController.instance == null || !GameController.instance.GameIsPaused) return false;
+				if (pause == null) pause = UnityEngine.Object.FindObjectOfType<PauseMenu>();
+				if (pause == null) return true;
+				float a = 1f;
+				if (!pause.gameObject.activeInHierarchy) return false;
+				for (Transform t = pause.transform; t != null; t = t.parent)
+					foreach (CanvasGroup cg in t.GetComponents<CanvasGroup>()) { if (!cg.enabled) continue; a *= cg.alpha; if (cg.ignoreParentGroups) return a > 0.02f; }
+				return a > 0.02f;
+			}
+			catch (Exception) { return false; }
+		}
+
 		private static float Level()
 		{
 			return PlayerStats.instance.mentalHealth.expectationLevel;
@@ -69,6 +87,7 @@ namespace ExpectationHudMod
 			{
 				if (PlayerStats.instance == null || GameUIController.instance == null) return;
 				if (!showInMenus.Value && GameUIController.instance.IsAnyMenuOpen()) return;
+				if (PauseMenuShowing() || SaveController.Loading) return;   // it is drawn above the game's own UI, so it must stay off the pause menu and loading screens
 				float s = Mathf.Max(1f, Screen.height / 1080f) * scale.Value;
 				int fs = Mathf.Max(10, Mathf.RoundToInt(15f * s));
 				if (label == null || fontSize != fs)
