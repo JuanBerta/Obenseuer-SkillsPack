@@ -50,6 +50,14 @@ namespace ThiefMod
 			if (bag != null) list.Add(Clone(bag, ThiefPlugin.BagId, "Stealth Bag", 2200, "A dull, padded backpack that muffles what is inside. Wear it in the backpack slot to run cooler (less heat from theft) and palm more from shelves.", new[] { "Backpack", "Storage" }, 1));
 			if (cloth != null) list.Add(Clone(cloth, ThiefPlugin.GlovesId, "Thief's Gloves", 180, "Thin dark gloves. Wear them in the glove slot (top of the equipment column) for less heat from crimes and a better touch when picking pockets.", new[] { WearSlots.GlovesCat, "Thief Gear" }, 1));
 			if (roll != null) list.Add(Clone(roll, ThiefPlugin.ShoesId, "Soft-soled Shoes", 240, "Quiet shoes. Wear them in the shoe slot (top of the equipment column) to silence a share of your noise and move better around people.", new[] { WearSlots.ShoesCat, "Thief Gear" }, 1));
+			// gives the gloves and shoes a "wear" action, so Use, double-click and quick-move put them on
+			foreach (Item w in list)
+				if (w != null && (w.ID == ThiefPlugin.GlovesId || w.ID == ThiefPlugin.ShoesId))
+				{
+					var eq = new OS.Items.ItemEquipable(OS.Items.ItemEquipable.EquipableType.None, false, false);
+					eq.Name = "Wear";
+					w.Actions = new Item.ItemAction[] { eq };
+				}
 			foreach (Item it in list)
 				if (it != null && it.ID >= ThiefPlugin.SetId && it.ID <= ThiefPlugin.ShoesId)
 				{

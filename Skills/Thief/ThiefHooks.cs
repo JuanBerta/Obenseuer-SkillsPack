@@ -270,5 +270,26 @@ namespace ThiefMod
 			}
 			catch (Exception) { }
 		}
+
+		// ---- Wear the gloves and shoes with Use / double-click / quick-move ----
+
+		[HarmonyPatch(typeof(OS.Items.ItemEquipable), "Invoke", new Type[] { typeof(ItemData), typeof(bool) })]
+		[HarmonyPrefix]
+		private static bool Wear_Prefix(ItemData itemData)
+		{
+			try
+			{
+				if (itemData == null || itemData.item == null || itemData.slotController == null || Inventory.instance == null) return true;
+				int slot = Array.IndexOf(itemData.item.Categories, WearSlots.ShoesCat) >= 0 ? 0 : Array.IndexOf(itemData.item.Categories, WearSlots.GlovesCat) >= 0 ? 1 : -1;
+				if (slot < 0) return true;
+				if (!ThiefPlugin.WearSlotsOn.Value) return false;
+				itemData.item.PlaySound();
+				Inventory inv = Inventory.instance;
+				if (inv.InEquipmentSlot(itemData.slotController)) inv.Unequip(itemData.slotController);
+				else inv.SwapItems(itemData.slotController, inv.CharacterSlots[slot]);
+				return false;
+			}
+			catch (Exception e) { ThiefPlugin.Log.LogWarning("Thief wear: " + e.Message); return true; }
+		}
 	}
 }

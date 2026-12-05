@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.6
+- Thief items are now stocked at One Stop Shop (tenement general store), Henning's hardware stall, the Bazaar General Trader and OS Mining Services. New setting Shops/ShopNames matches shops by name; the old O-Market default was removed (it has no trade window, goods are in containers). Existing configs: add the names above to ShopNames (new setting, so it picks up the default).
+
+## 1.7.5
+- Thief's Gloves and Soft-soled Shoes can now be worn with Use, double-click and quick-move (they were drag-only and showed "Not usable"). Using one again takes it off.
+
 ## 1.7.4
 - Fix: the Thief wear slots were hidden under the game's striped "Disabled Slots" box and two "Not available" markers, so the gloves and shoes had nowhere to go. Those covers are now hidden while WearSlots is on.
 

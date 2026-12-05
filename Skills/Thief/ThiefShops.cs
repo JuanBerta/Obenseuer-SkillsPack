@@ -42,7 +42,7 @@ namespace ThiefMod
 			catch (Exception) { }
 		}
 
-		private static bool Matches(string scene)
+		private static bool Matches(string scene, string title)
 		{
 			string s = (scene ?? "").Replace(' ', '-').ToLowerInvariant();
 			foreach (string w in ThiefPlugin.ShopScenes.Value.Split(','))
@@ -50,6 +50,13 @@ namespace ThiefMod
 				string t = w.Trim().Replace(' ', '-').ToLowerInvariant();
 				if (t.Length > 0 && s.IndexOf(t, StringComparison.Ordinal) >= 0) return true;
 			}
+			string n = (title ?? "").ToLowerInvariant();
+			if (ThiefPlugin.ShopNames != null)
+				foreach (string w in ThiefPlugin.ShopNames.Value.Split(','))
+				{
+					string t = w.Trim().ToLowerInvariant();
+					if (t.Length > 0 && n.IndexOf(t, StringComparison.Ordinal) >= 0) return true;
+				}
 			return false;
 		}
 
@@ -66,7 +73,7 @@ namespace ThiefMod
 				if (trade == null) continue;
 				string scene = trade.gameObject.scene.name ?? "";
 				string key = scene + "|" + (string.IsNullOrEmpty(trade.title) ? trade.name : trade.title);
-				bool target = Matches(scene);
+				bool target = Matches(scene, trade.title ?? trade.name);
 				if (seen.Add(key)) ThiefPlugin.Log.LogInfo("Item shop seen: " + key + ", sells Thief items: " + target + ".");
 				if (!target) continue;
 				string last; if (days.TryGetValue(key, out last) && last == today) continue;
