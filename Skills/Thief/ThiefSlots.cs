@@ -58,6 +58,21 @@ namespace ThiefMod
 			SetCats(inv.CharacterSlots[0], ShoesCat);
 			SetCats(inv.CharacterSlots[1], GlovesCat);
 			if (!drawn) { drawn = true; DrawIcons(inv); }
+			Show(inv);
+		}
+
+		/// <summary>The game can leave these two spare slot objects switched off, so they never show up in the equipment column. Switch them on.</summary>
+		private static void Show(Inventory inv)
+		{
+			try
+			{
+				for (int i = 0; i < 2; i++)
+				{
+					Slot sl = inv.CharacterSlots[i].slot;
+					if (sl != null && !sl.gameObject.activeSelf) sl.gameObject.SetActive(true);
+				}
+			}
+			catch (Exception) { }
 		}
 
 		private static void SetCats(SlotController s, string cat)

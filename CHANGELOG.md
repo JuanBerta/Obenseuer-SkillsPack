@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.3
+- Fix: the Thief's Gloves and Soft-soled Shoes wear slots could be missing from the equipment column, because the game left those two spare slot objects switched off. They are now switched on.
+
 ## 1.7.2
 - XP balance: failed attempts now teach again, and successes teach more. Settings:
   - XP Tiers: a failed craft pays FailedMultiplier 1.8 (was 0.3) and a success pays SuccessMultiplier 3 (was 2.5). A failure is worth about a third of a success per roll, close to the game's own split, so failing never beats succeeding.
