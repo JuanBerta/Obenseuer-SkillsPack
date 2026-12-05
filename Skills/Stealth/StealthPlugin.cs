@@ -23,7 +23,7 @@ namespace StealthMod
 
 		// XP
 		internal static ConfigEntry<float> XpPerTheft;
-		internal static ConfigEntry<float> XpPerLockpick;
+		internal static ConfigEntry<float> XpPerLockpick, XpSeenShare;
 		internal static ConfigEntry<float> XpPerTrespassMinute;
 		internal static ConfigEntry<float> MaxTrespassXpPerArea;
 		internal static ConfigEntry<float> DailyDiminishing;
@@ -62,8 +62,9 @@ namespace StealthMod
 
 		private static void Bind(ConfigFile cfg)
 		{
-			XpPerTheft = cfg.Bind("Skill", "XpPerTheft", 10f, CustomSkill.D("Base XP for taking something that isn't yours without anyone seeing. Valuable things give more, up to 3 times this.", 90, new AcceptableValueRange<float>(0f, 200f)));
-			XpPerLockpick = cfg.Bind("Skill", "XpPerLockpick", 15f, CustomSkill.D("Base XP for picking a lock without being seen. Harder locks give more.", 88, new AcceptableValueRange<float>(0f, 200f)));
+			XpPerTheft = cfg.Bind("Skill", "XpPerTheft", 13f, CustomSkill.D("Base XP for taking something that isn't yours without anyone seeing. Valuable things give more, up to 3 times this.", 90, new AcceptableValueRange<float>(0f, 200f)));
+			XpPerLockpick = cfg.Bind("Skill", "XpPerLockpick", 20f, CustomSkill.D("Base XP for picking a lock without being seen. Harder locks give more.", 88, new AcceptableValueRange<float>(0f, 200f)));
+			XpSeenShare = cfg.Bind("Skill", "XpWhenSeenShare", 0.3f, CustomSkill.D("A theft or lockpick that someone sees still teaches you something: this share of the normal XP (0 = nothing, like before). Keep it well below 1 so staying unseen pays more.", 89, new AcceptableValueRange<float>(0f, 0.9f)));
 			XpPerTrespassMinute = cfg.Bind("Skill", "XpPerTrespassMinute", 6f, CustomSkill.D("XP per minute spent unseen in a place you're not allowed to be.", 86, new AcceptableValueRange<float>(0f, 100f)));
 			MaxTrespassXpPerArea = cfg.Bind("Skill", "MaxTrespassXpPerArea", 30f, CustomSkill.D("Most trespassing XP one area can give in an in-game day.", 84, new AcceptableValueRange<float>(0f, 500f)));
 			DailyDiminishing = cfg.Bind("Skill", "DailyDiminishing", 0.03f, CustomSkill.D("Each theft today gives a bit less XP than the one before. Resets each in-game day.", 60, new AcceptableValueRange<float>(0f, 1f)));
@@ -234,8 +235,10 @@ namespace StealthMod
 
 		private static void Flush()
 		{
-			if (pendingFrame < 0 || pendingSeen || pendingXp <= 0f || SkillHost.Save == null) { pendingFrame = -1; return; }
+			if (pendingFrame < 0 || pendingXp <= 0f || SkillHost.Save == null) { pendingFrame = -1; return; }
 			pendingFrame = -1;
+			bool seen = pendingSeen;
+			if (seen && XpSeenShare.Value <= 0f) return;
 			if (!string.IsNullOrEmpty(pendingKey))
 			{
 				if (SkillHost.Save.GetDaily(pendingKey) > 0f) return;   // already got XP for this today
@@ -243,7 +246,7 @@ namespace StealthMod
 			}
 			float count = SkillHost.Save.AddDaily("thefts", 1f);
 			float fresh = 1f / (1f + DailyDiminishing.Value * (count - 1f));
-			Award(pendingXp * fresh, "unseen theft");
+			Award(pendingXp * fresh * (seen ? XpSeenShare.Value : 1f), seen ? "theft (seen)" : "unseen theft");
 		}
 
 		private static void Award(float xp, string what)
@@ -401,8 +404,8 @@ namespace StealthMod
 			{
 				if (!lockpicking || !__result) return;
 				lockpicking = false;
-				if (lockpickSeen || !Skill.Enabled.Value) return;
-				try { Award(XpPerLockpick.Value * Mathf.Clamp(lockpickDifficulty, 0.5f, 3f), "unseen lockpick"); }
+				if (!Skill.Enabled.Value) return;
+				try { Award(XpPerLockpick.Value * Mathf.Clamp(lockpickDifficulty, 0.5f, 3f) * (lockpickSeen ? XpSeenShare.Value : 1f), lockpickSeen ? "lockpick (seen)" : "unseen lockpick"); }
 				catch (Exception) { }
 			}
 

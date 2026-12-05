@@ -13,13 +13,15 @@ namespace LockpickLearningMod
 	[BepInPlugin("JuanBerta.Obenseuer.LockpickLearning", "Lockpick Learning", "1.0.0")]
 	public class LockpickLearningPlugin : BaseUnityPlugin
 	{
-		internal static ConfigEntry<float> FailureShare, ImpairedBonus;
+		internal static ConfigEntry<float> FailureShare, SuccessMultiplier, ImpairedBonus;
 
 		private void Awake()
 		{
 			if (!SkillsPackMod.SkillsPack.Use("LockpickLearning", this)) return;   // Skills Pack: per-skill on/off
-			FailureShare = Config.Bind("Learning", "FailureShare", 0.8f,
+			FailureShare = Config.Bind("Learning", "FailureShare", 0.5f,
 				new ConfigDescription("How much Lockpicking skill a FAILED attempt gives, as a share of what a success gives. The game uses 0.2. 1 = same as a success.", new AcceptableValueRange<float>(0.2f, 3f)));
+			SuccessMultiplier = Config.Bind("Learning", "SuccessMultiplier", 1.5f,
+				new ConfigDescription("Extra Lockpicking skill when you open the lock, on top of the game's own amount. 1 = vanilla. Keep it above FailureShare so a clean pick teaches more than a broken one.", new AcceptableValueRange<float>(1f, 5f)));
 			ImpairedBonus = Config.Bind("Learning", "ImpairedBonus", 1f,
 				new ConfigDescription("Extra Lockpicking skill from picking while drunk or high (scaled by how impaired you are). 0 = none, 1 = up to double.", new AcceptableValueRange<float>(0f, 4f)));
 			var harmony = new Harmony("JuanBerta.Obenseuer.LockpickLearning");
@@ -66,7 +68,7 @@ namespace LockpickLearningMod
 			{
 				if (LockpickUI.instance == null || PlayerLockpicking.instance == null) return;
 				if (!LockpickUI.instance.WasSuccess()) amount = 0f;   // the misses were already paid one by one
-				else amount *= Impaired();
+				else amount *= Impaired() * LockpickLearningPlugin.SuccessMultiplier.Value;
 			}
 			catch (System.Exception) { }
 		}

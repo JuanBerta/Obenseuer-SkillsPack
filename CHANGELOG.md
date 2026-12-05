@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.2
+- XP balance: failed attempts now teach again, and successes teach more. Settings:
+  - XP Tiers: a failed craft pays FailedMultiplier 1.8 (was 0.3) and a success pays SuccessMultiplier 3 (was 2.5). A failure is worth about a third of a success per roll, close to the game's own split, so failing never beats succeeding.
+  - Lockpick Learning: a broken pick pays FailureShare 0.5 (was 0.8) and opening the lock pays SuccessMultiplier 1.5 on top of the game's amount (new setting).
+  - Stealth: a theft or lockpick that is seen now pays XpWhenSeenShare 0.3 of the normal XP (new setting, 0 = nothing as before). Unseen thefts pay 13 (was 10) and unseen lockpicks 20 (was 15).
+  - Thief: pickpocket and shoplift Lockpicking XP is now a setting: LockpickingXpOnSuccess 0.05 (was 0.03) and LockpickingXpOnFailure 0.02 (was 0.01).
+  - Existing config files keep their old numbers: delete the setting (or the .cfg) to get the new defaults.
+
 ## 1.7.1
 - Fix: Thief recipes (Lock Pick Set, Master Lock Pick Set, Bolt Cutters, gloves, shoes, bag) could be missing from a crafting station after loading a save. A station builds its recipe list once when it loads, and one that loaded before the recipes were added never showed them. Stations in the scene now rebuild their lists when the recipes are added.
 - Fix: the Expectation HUD was drawn on top of the pause menu and loading screens. It now hides on both. It also stays off while Pocket HUD's list shows your expectations.

@@ -47,7 +47,7 @@ namespace ThiefMod
 		internal static ConfigEntry<float> HeatPerSeverity, HeatDecayPerDay, ShopMarkup, FencePriceCut, GlovesHeatCut, BagHeatCut, ShoesNoiseCut;
 		internal static ConfigEntry<float> FenceBonus, FenceRepPerOc;
 		internal static ConfigEntry<KeyboardShortcut> PickpocketKey, ShopliftKey;
-		internal static ConfigEntry<float> PpBase, PpSleeping, PpGloves, PpShoes, PpMinOc, PpMaxOc, PpHeat, PpDistance;
+		internal static ConfigEntry<float> PpBase, PpSleeping, PpGloves, PpShoes, PpMinOc, PpMaxOc, PpHeat, PpDistance, LearnSuccess, LearnFail;
 		internal static ConfigEntry<float> SlBase, SlGloves, SlShoes, SlBag, SlMaxValue, SlHeat;
 		internal static ConfigEntry<int> PpSeverity, SlSeverity, StockSets, StockMaster, StockCutters, StockGear, StockBag;
 		internal static ConfigEntry<string> ShopScenes;
@@ -123,6 +123,8 @@ namespace ThiefMod
 			PpShoes = cfg.Bind("Pickpocketing", "ShoesBonus", 0.08f, D("Added chance while wearing Soft-soled Shoes.", 70, new AcceptableValueRange<float>(0f, 1f)));
 			PpMinOc = cfg.Bind("Pickpocketing", "MinLoot", 4f, D("Smallest haul in OC.", 65, new AcceptableValueRange<float>(1f, 1000f)));
 			PpMaxOc = cfg.Bind("Pickpocketing", "MaxLoot", 40f, D("Biggest haul in OC.", 60, new AcceptableValueRange<float>(1f, 5000f)));
+			LearnSuccess = cfg.Bind("Pickpocketing", "LockpickingXpOnSuccess", 0.05f, D("Lockpicking skill gained for a clean pickpocket or shoplift.", 54, new AcceptableValueRange<float>(0f, 1f)));
+			LearnFail = cfg.Bind("Pickpocketing", "LockpickingXpOnFailure", 0.02f, D("Lockpicking skill gained when a pickpocket or shoplift goes wrong. Keep it below the success value.", 53, new AcceptableValueRange<float>(0f, 1f)));
 			PpHeat = cfg.Bind("Pickpocketing", "HeatOnSuccess", 2f, D("Heat gained for a clean pickpocket.", 55, new AcceptableValueRange<float>(0f, 50f)));
 			PpSeverity = cfg.Bind("Pickpocketing", "CaughtSeverity", 60, D("Crime severity when the person catches you (theft, with them as the victim).", 50, new AcceptableValueRange<int>(1, 500)));
 

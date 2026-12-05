@@ -83,11 +83,11 @@ namespace ThiefMod
 				oc = Mathf.Max(1f, Mathf.Round(oc * (1f + 0.1f * Level(PlayerStats.PlayerSkillType.Lockpicking))));
 				Money.instance.AddMoney(oc, Money.Currency.OC);
 				Heat.Add(ThiefPlugin.PpHeat.Value * (Gear.Gloves ? 1f - ThiefPlugin.GlovesHeatCut.Value : 1f));
-				Learn(0.03f);
+				Learn(ThiefPlugin.LearnSuccess.Value);
 				SkillHost.Notify("Pickpocket", "You lift " + oc.ToString("0", CultureInfo.InvariantCulture) + " OC from " + t.name + ".");
 				return;
 			}
-			Learn(0.01f);
+			Learn(ThiefPlugin.LearnFail.Value);
 			if (t.asleep || UnityEngine.Random.value < 0.5f)
 			{
 				SkillHost.Notify("Pickpocket", "Nothing worth taking, or you lost your nerve. " + t.name + " noticed nothing.");
@@ -134,11 +134,11 @@ namespace ThiefMod
 				ItemOperations.AddItem(item, shopId, null, meta, true, true);   // owner = the shop, so it counts as stolen
 				stack.RemoveItemAmount(1);
 				Heat.Add(ThiefPlugin.SlHeat.Value * (Gear.Gloves ? 1f - ThiefPlugin.GlovesHeatCut.Value : 1f));
-				Learn(0.03f);
+				Learn(ThiefPlugin.LearnSuccess.Value);
 				SkillHost.Notify("Shoplifting", "You palm a " + item.Title + ". Close and reopen the shop to see the shelf update.");
 				return;
 			}
-			Learn(0.01f);
+			Learn(ThiefPlugin.LearnFail.Value);
 			Noise();
 			if (UnityEngine.Random.value < 0.6f)
 			{
