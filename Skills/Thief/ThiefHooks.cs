@@ -79,6 +79,24 @@ namespace ThiefMod
 	{
 		internal static float StartedAt;
 
+		internal static SlotController WieldedSlot()
+		{
+			try
+			{
+				Inventory inv = Inventory.instance;
+				for (int slot = 6; slot <= 7; slot++)
+				{
+					var s = inv.CharacterSlots[slot];
+					if (s == null || s.itemStack == null || s.itemStack.itemId < 0 || s.itemStack.itemAmount <= 0) continue;
+					Item it = ItemDatabase.instance.FetchItemByID(s.itemStack.itemId);
+					if (it == null || Array.IndexOf(it.Categories, "Lockpick") < 0) continue;
+					foreach (Tool t in ThiefPlugin.Tools) if (t.Id == it.ID) return s;
+				}
+			}
+			catch (Exception) { }
+			return null;
+		}
+
 		internal static Tool Wielded()
 		{
 			try
@@ -172,6 +190,15 @@ namespace ThiefMod
 			{
 				Tool t = Locks.Wielded();
 				if (t == null) return true;
+				// a tool with a durability bar (the crowbar) wears down instead of breaking at random
+				SlotController sc = Locks.WieldedSlot();
+				OS.Items.ItemAmmodata dur = sc != null ? sc.itemStack.GetMetaOfType<OS.Items.ItemAmmodata>() : null;
+				if (dur != null && dur.maxAmmo > 0f)
+				{
+					float loss = t.Wear.Value * dur.maxAmmo;
+					if (loss > 0f) { dur.ChangeAmmoDirect(sc, -loss); try { sc.slot?.UpdateSlot(); } catch (Exception) { } }
+					return false;   // the tool stays unless the bar ran out (ChangeAmmoDirect removes it then)
+				}
 				return UnityEngine.Random.value < t.Break.Value;   // false = the tool survives
 			}
 			catch (Exception) { return true; }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.7
+- The crowbar now loses durability on a failed lock try instead of vanishing at random. New setting DurabilityLossPerFail (default 0.1 = a tenth of its full bar per failed try); it is used up only when the bar is empty. Tools without a durability bar still use BreakChance.
+
 ## 1.7.6
 - Thief items are now stocked at One Stop Shop (tenement general store), Henning's hardware stall, the Bazaar General Trader and OS Mining Services. New setting Shops/ShopNames matches shops by name; the old O-Market default was removed (it has no trade window, goods are in containers). Existing configs: add the names above to ShopNames (new setting, so it picks up the default).
 

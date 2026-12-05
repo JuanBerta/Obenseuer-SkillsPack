@@ -26,7 +26,7 @@ namespace ThiefMod
 	internal sealed class Tool
 	{
 		internal int Id; internal string Name;
-		internal ConfigEntry<float> Mult, Break, Seconds, Noise;
+		internal ConfigEntry<float> Mult, Break, Wear, Seconds, Noise;
 	}
 
 	/// <summary>
@@ -72,6 +72,7 @@ namespace ThiefMod
 			var t = new Tool { Id = id, Name = name };
 			t.Mult = cfg.Bind(sec, "SuccessMultiplier", mult, D("Multiplies the game's own chance to open a lock (which already counts your Lockpicking skill, alcohol, mushrooms and how hard the lock is).", 100 - order, new AcceptableValueRange<float>(0.1f, 10f)));
 			t.Break = cfg.Bind(sec, "BreakChance", brk, D("Chance that this tool breaks (is used up) on a failed try. The normal lock pick always breaks (1 = always).", 90 - order, new AcceptableValueRange<float>(0f, 1f)));
+			t.Wear = cfg.Bind(sec, "DurabilityLossPerFail", 0.1f, D("For a tool that has a durability bar (like the crowbar): the share of its full durability lost on a failed try. It is used up only when the bar reaches 0, and BreakChance is not used for it. 0 = never wears.", 89 - order, new AcceptableValueRange<float>(0f, 1f)));
 			t.Seconds = cfg.Bind(sec, "SecondsPerTry", secs, D("How long one try takes, in seconds.", 80 - order, new AcceptableValueRange<float>(0.1f, 10f)));
 			t.Noise = cfg.Bind(sec, "Noise", noise, D("Chance per try that the noise carries and counts as you making a noise (people nearby may react) and adds heat. 0 = silent.", 70 - order, new AcceptableValueRange<float>(0f, 1f)));
 			Tools.Add(t);
