@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.4
+- Fix: the Thief wear slots were hidden under the game's striped "Disabled Slots" box and two "Not available" markers, so the gloves and shoes had nowhere to go. Those covers are now hidden while WearSlots is on.
+
 ## 1.7.3
 - Fix: the Thief's Gloves and Soft-soled Shoes wear slots could be missing from the equipment column, because the game left those two spare slot objects switched off. They are now switched on.
 

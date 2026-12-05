@@ -59,9 +59,32 @@ namespace ThiefMod
 			SetCats(inv.CharacterSlots[1], GlovesCat);
 			if (!drawn) { drawn = true; DrawIcons(inv); }
 			Show(inv);
+			HideCovers(inv);
 		}
 
 		/// <summary>The game can leave these two spare slot objects switched off, so they never show up in the equipment column. Switch them on.</summary>
+		private static Transform[] covers;
+
+		/// <summary>The game draws a striped "Disabled Slots" box and two "Not available" markers over these two spare slots. Hide them.</summary>
+		private static void HideCovers(Inventory inv)
+		{
+			try
+			{
+				if (covers == null)
+				{
+					Slot s0 = inv.CharacterSlots[0].slot;
+					if (s0 == null || s0.transform.parent == null || s0.transform.parent.parent == null) return;
+					System.Collections.Generic.List<Transform> list = new System.Collections.Generic.List<Transform>();
+					foreach (Transform t in s0.transform.parent.parent.GetComponentsInChildren<Transform>(true))
+						if (t.name == "Disabled Slots" || t.name == "Not available slots") list.Add(t);
+					covers = list.ToArray();
+					ThiefPlugin.Log.LogInfo("Thief: hiding " + covers.Length + " cover object(s) over the wear slots.");
+				}
+				foreach (Transform t in covers) if (t != null && t.gameObject.activeSelf) t.gameObject.SetActive(false);
+			}
+			catch (Exception e) { ThiefPlugin.Log.LogWarning("Thief: hide covers: " + e.Message); }
+		}
+
 		private static void Show(Inventory inv)
 		{
 			try
