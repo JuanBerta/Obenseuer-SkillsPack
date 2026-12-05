@@ -5,9 +5,19 @@ Skills Pack
 Twelve mods in one: Scavenging, Haggling, Bribery+, Stealth, Fraud (Scam Artist), Lockpick Learning, Woodcutting, XP Tiers, Thief, Sauna Assist, Skill Scroll and Smart Typewriter. Made with AI assistance. Real skills on the Character tab with XP, levels and level 10 perks. Replaces the separate mods; saves and settings carry over.
 
 === FILE DESCRIPTION ===
-Obenseuer-SkillsPack-v1.7.2.rar : Skills Pack 1.7.2 for BepInEx 6. Extract into the Obenseuer folder. Delete the old separate skill mods first.
+Obenseuer-SkillsPack-v1.7.7.rar : Skills Pack 1.7.7 for BepInEx 6. Extract into the Obenseuer folder. Delete the old separate skill mods first.
 
 === CHANGELOG ===
+1.7.7
+- The crowbar now loses durability on a failed lock try instead of vanishing at random. New setting DurabilityLossPerFail (default 0.1 = a tenth of its full bar per failed try); it is used up only when the bar is empty. Tools without a durability bar still use BreakChance.
+1.7.6
+- Thief items are now stocked at One Stop Shop (tenement general store), Henning's hardware stall, the Bazaar General Trader and OS Mining Services. New setting Shops/ShopNames matches shops by name; the old O-Market default was removed (it has no trade window, goods are in containers). Existing configs: add the names above to ShopNames (new setting, so it picks up the default).
+1.7.5
+- Thief's Gloves and Soft-soled Shoes can now be worn with Use, double-click and quick-move (they were drag-only and showed "Not usable"). Using one again takes it off.
+1.7.4
+- Fix: the Thief wear slots were hidden under the game's striped "Disabled Slots" box and two "Not available" markers, so the gloves and shoes had nowhere to go. Those covers are now hidden while WearSlots is on.
+1.7.3
+- Fix: the Thief's Gloves and Soft-soled Shoes wear slots could be missing from the equipment column, because the game left those two spare slot objects switched off. They are now switched on.
 1.7.2
 - XP balance: failed attempts now teach again, and successes teach more. Settings:
   - XP Tiers: a failed craft pays FailedMultiplier 1.8 (was 0.3) and a success pays SuccessMultiplier 3 (was 2.5). A failure is worth about a third of a success per roll, close to the game's own split, so failing never beats succeeding.
