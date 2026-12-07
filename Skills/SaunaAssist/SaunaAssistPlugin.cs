@@ -20,7 +20,8 @@ namespace SaunaAssistMod
 	{
 		internal static ConfigEntry<bool> AutoLoyly, FarmMode, ShowHud, StoveOffAtLimit;
 		internal static ConfigEntry<float> HudLeft, HudTop, StayMinutes, SmartMax;
-		internal static ConfigEntry<bool> Smart, LogStove;
+		internal static ConfigEntry<bool> Smart, LogStove, AutoResume;
+		internal static ConfigEntry<float> ResumePercent;
 		internal static BepInEx.Logging.ManualLogSource Log;
 		internal static ConfigEntry<float> NormalLoyly, FarmLoyly, GuardPercent;
 		internal static ConfigEntry<KeyboardShortcut> AutoKey, FarmKey;
@@ -29,6 +30,8 @@ namespace SaunaAssistMod
 		private float nextScan, nextTick, flashUntil;
 		private Sauna current;
 		private float lastOverheat, lastRise = -100f;
+		private readonly Dictionary<Sauna, CraftingBase> stoves = new Dictionary<Sauna, CraftingBase>();
+		private readonly HashSet<Sauna> stoppedByGuard = new HashSet<Sauna>();
 		private string note = "";
 		private GUIStyle box, label;
 
@@ -47,6 +50,8 @@ namespace SaunaAssistMod
 			FarmLoyly = Config.Bind("Skill farming", "Target", 4f, new ConfigDescription("The loyly level farm mode aims for.", new AcceptableValueRange<float>(0.5f, 15f)));
 			GuardPercent = Config.Bind("Overheat guard", "StopAtPercent", 0.85f, new ConfigDescription("Stop throwing water and warn you once your overheat reaches this share of the level where the heat starts to hurt (that level rises with your Sauna skill). 1 = right at the damage level.", new AcceptableValueRange<float>(0.3f, 1f)));
 			StoveOffAtLimit = Config.Bind("Overheat guard", "TurnStoveOffAtLimit", false, "Also switch the stove off when you reach the guard level. The sauna cools down on its own, and you turn the stove back on yourself.");
+			AutoResume = Config.Bind("Overheat guard", "TurnStoveBackOn", true, "After the guard switched the stove off, switch it on again when you are back in the sauna and your overheat has dropped to ResumeAtPercent. Only works on a stove the guard switched off, never one you switched off yourself.");
+			ResumePercent = Config.Bind("Overheat guard", "ResumeAtPercent", 0.6f, new ConfigDescription("The overheat level (share of your limit) you must be back under before the stove is switched on again. It should be lower than StopAtPercent.", new AcceptableValueRange<float>(0f, 1f)));
 			ShowHud = Config.Bind("HUD", "Show", true, "Show the sauna's temperature, loyly and your overheat on screen while you are in a sauna.");
 			HudLeft = Config.Bind("HUD", "Left", 1f, new ConfigDescription("Where the sauna box sits, as a percent of the screen width from the left edge.", new AcceptableValueRange<float>(0f, 85f)));
 			HudTop = Config.Bind("HUD", "Top", 30f, new ConfigDescription("Where the sauna box sits, as a percent of the screen height from the top. The game's notifications use the top-left corner, so the default is lower down.", new AcceptableValueRange<float>(0f, 85f)));
@@ -114,6 +119,51 @@ namespace SaunaAssistMod
 			return ps.sauna.OverheatThreshold + ps.sauna.OverheatThesholdPerSkillLevel * (skill - 1);
 		}
 
+		// The sauna's stove is a workstation (CraftingBase) that burns fuel and, through its own signals, switches the Sauna on and off.
+		// Switching only the Sauna leaves that workstation running (and burning fuel) with the sauna dead, and nothing would ever start the
+		// sauna again. So the guard works on the workstation next to the sauna and lets the game's own chain do the rest.
+		private CraftingBase StoveOf(Sauna s)
+		{
+			CraftingBase c;
+			if (stoves.TryGetValue(s, out c) && c) return c;
+			c = null;
+			try
+			{
+				Transform t = s.transform;
+				for (int up = 0; up < 6 && t != null && c == null; up++, t = t.parent)
+				{
+					float bd = 64f;   // within 8 m of the sauna
+					foreach (CraftingBase b in t.GetComponentsInChildren<CraftingBase>(false))
+					{
+						if (b == null || b.AlwaysOn) continue;
+						float d = (b.transform.position - s.transform.position).sqrMagnitude;
+						if (d < bd) { bd = d; c = b; }
+					}
+				}
+			}
+			catch (Exception) { }
+			stoves[s] = c;
+			if (LogStove != null && LogStove.Value && Log != null) Log.LogInfo("Sauna stove workstation for " + s.gameObject.name + ": " + (c ? c.gameObject.name + " (On=" + c.On + ")" : "none found, only the sauna itself is switched"));
+			return c;
+		}
+
+		private void StoveOff(Sauna s)
+		{
+			CraftingBase c = StoveOf(s);
+			try { if (c && c.On) c.Toggle(false); } catch (Exception e) { if (Log != null) Log.LogWarning("Stove off: " + e.Message); }
+			if (s.On) s.TurnOff();
+			stoppedByGuard.Add(s);
+		}
+
+		private bool StoveOn(Sauna s)
+		{
+			CraftingBase c = StoveOf(s);
+			try { if (c && !c.On) c.Toggle(true); } catch (Exception e) { if (Log != null) Log.LogWarning("Stove on: " + e.Message); }
+			if (c && !c.On) return false;
+			if (!s.On) s.TurnOn();
+			return s.On;
+		}
+
 		private void Tick()
 		{
 			PlayerStats ps = PlayerStats.instance;
@@ -131,10 +181,22 @@ namespace SaunaAssistMod
 			lastOverheat = oh;
 			bool sleeping = WaitingController.instance != null && WaitingController.instance.IsSleeping;
 			bool heating = !sleeping && Time.unscaledTime - lastRise < 3f;
-			if (!current.On || current.passive) return;
 			float limit = Limit(ps), ratio = limit > 0f ? ps.sauna.Overheat / limit : 0f;
+			if (current.On) stoppedByGuard.Remove(current);
+			else if (stoppedByGuard.Contains(current))
+			{
+				// back in the sauna after cooling off: start the stove again
+				if (AutoResume.Value && ratio <= ResumePercent.Value && !sleeping)
+				{
+					stoppedByGuard.Remove(current);
+					if (StoveOn(current)) Flash("Overheat guard: stove switched back on");
+					else Flash("Overheat guard: could not switch the stove on (no fuel?)");
+				}
+				return;
+			}
+			if (!current.On || current.passive) return;
 			bool guarded = ratio >= GuardPercent.Value;
-			if (guarded && StoveOffAtLimit.Value && heating) { current.TurnOff(); Flash("Overheat guard: stove switched off"); }
+			if (guarded && StoveOffAtLimit.Value && heating) { StoveOff(current); Flash("Overheat guard: stove switched off"); }
 			if (!AutoLoyly.Value || guarded) return;
 			float minTemp = Traverse.Create(current).Field("minimumWorkingTemperature").GetValue<float>();
 			float target = AimLoyly(ps, current);
