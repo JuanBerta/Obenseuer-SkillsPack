@@ -20,7 +20,8 @@ namespace SaunaAssistMod
 	{
 		internal static ConfigEntry<bool> AutoLoyly, FarmMode, ShowHud, StoveOffAtLimit;
 		internal static ConfigEntry<float> HudLeft, HudTop, StayMinutes, SmartMax;
-		internal static ConfigEntry<bool> Smart;
+		internal static ConfigEntry<bool> Smart, LogStove;
+		internal static BepInEx.Logging.ManualLogSource Log;
 		internal static ConfigEntry<float> NormalLoyly, FarmLoyly, GuardPercent;
 		internal static ConfigEntry<KeyboardShortcut> AutoKey, FarmKey;
 
@@ -38,6 +39,8 @@ namespace SaunaAssistMod
 			Smart = Config.Bind("Auto-loyly", "Smart", true, "Work the loyly out for you: the highest level that still lets you stay StayMinutes before your overheat reaches the guard level. It follows your Sauna skill, the stove's temperature and the overheat you already have. Farm mode and Target are used instead when this is off (farm mode always uses its own target).");
 			StayMinutes = Config.Bind("Auto-loyly", "StayMinutes", 30f, new ConfigDescription("Smart mode: how many game minutes you plan to stay in the sauna. A shorter stay allows a higher loyly (more effect per minute).", new AcceptableValueRange<float>(5f, 240f)));
 			SmartMax = Config.Bind("Auto-loyly", "SmartMax", 6f, new ConfigDescription("Smart mode never aims above this loyly. Loyly also makes you thirstier (about 3 thirst per minute for each point).", new AcceptableValueRange<float>(0.5f, 15f)));
+			Log = Logger;
+			LogStove = Config.Bind("Debug", "LogStoveChanges", true, "Write a line to the BepInEx log each time a sauna stove is switched on or off (and by what), when a sauna is loaded or removed, and when a sauna that is on gets colder. Used to find out why a sauna cools down while it is on.");
 			SafePatch.All(typeof(SaunaHooks), "JuanBerta.Obenseuer.SaunaAssist", Logger);
 			FarmMode = Config.Bind("Skill farming", "Enabled", false, "Farm mode: aim for a much higher loyly, so Sauna skill grows as fast as is safe. The overheat guard still applies.");
 			FarmLoyly = Config.Bind("Skill farming", "Target", 4f, new ConfigDescription("The loyly level farm mode aims for.", new AcceptableValueRange<float>(0.5f, 15f)));
@@ -169,11 +172,87 @@ namespace SaunaAssistMod
 	// Counts the game minutes you spend in the sauna, on the sauna's own clock, so Smart mode knows how much of your planned stay is left.
 	internal static class SaunaHooks
 	{
+		private static readonly System.Collections.Generic.Dictionary<Sauna, float> before = new System.Collections.Generic.Dictionary<Sauna, float>();
+		private static int coldLogs;
+
+		private static string Who(Sauna s)
+		{
+			try { return (s != null && s.gameObject != null ? s.gameObject.scene.name + "/" + s.gameObject.name : "destroyed") + " @" + s.GetHashCode().ToString("x"); }
+			catch (Exception) { return "?"; }
+		}
+
+		private static string State(Sauna s)
+		{
+			try
+			{
+				bool timer = Traverse.Create(s).Field("timerActive").GetValue<bool>();
+				return "On=" + s.On + " temp=" + s.temperature.ToString("0.0") + " loyly=" + s.löyly.ToString("0.0") + " timerActive=" + timer;
+			}
+			catch (Exception) { return "?"; }
+		}
+
+		private static string Callers()
+		{
+			try
+			{
+				var st = new System.Diagnostics.StackTrace(3, false); var sb = new System.Text.StringBuilder();
+				int n = 0;
+				foreach (var f in st.GetFrames())
+				{
+					var m = f.GetMethod(); if (m == null) continue;
+					sb.Append(sb.Length > 0 ? " < " : "").Append(m.DeclaringType != null ? m.DeclaringType.Name : "?").Append('.').Append(m.Name);
+					if (++n >= 7) break;
+				}
+				return sb.ToString();
+			}
+			catch (Exception) { return "?"; }
+		}
+
+		private static bool Dbg() { return SaunaAssistPlugin.LogStove != null && SaunaAssistPlugin.LogStove.Value && SaunaAssistPlugin.Log != null; }
+
+		[HarmonyPatch(typeof(Sauna), "TurnOff")]
+		[HarmonyPrefix]
+		private static void Off_Prefix(Sauna __instance)
+		{
+			if (Dbg() && __instance.On) SaunaAssistPlugin.Log.LogInfo("Sauna stove OFF " + Who(__instance) + " (" + State(__instance) + ") by " + Callers());
+		}
+
+		[HarmonyPatch(typeof(Sauna), "TurnOn")]
+		[HarmonyPrefix]
+		private static void On_Prefix(Sauna __instance)
+		{
+			if (Dbg() && !__instance.On) SaunaAssistPlugin.Log.LogInfo("Sauna stove ON " + Who(__instance) + " (" + State(__instance) + ") by " + Callers());
+		}
+
+		[HarmonyPatch(typeof(Sauna), "OnLoadingGame")]
+		[HarmonyPostfix]
+		private static void Load_Postfix(Sauna __instance, bool __result)
+		{
+			if (Dbg()) SaunaAssistPlugin.Log.LogInfo("Sauna loaded " + Who(__instance) + " from save=" + __result + " (" + State(__instance) + ")");
+		}
+
+		[HarmonyPatch(typeof(Sauna), "OnDestroy")]
+		[HarmonyPrefix]
+		private static void Destroy_Prefix(Sauna __instance)
+		{
+			if (Dbg()) SaunaAssistPlugin.Log.LogInfo("Sauna removed " + Who(__instance) + " (" + State(__instance) + ")");
+		}
+
+		[HarmonyPatch(typeof(Sauna), "DeltaSeconds")]
+		[HarmonyPrefix]
+		private static void Delta_Prefix(Sauna __instance)
+		{
+			if (Dbg()) before[__instance] = __instance.temperature;
+		}
+
 		[HarmonyPatch(typeof(Sauna), "DeltaSeconds")]
 		[HarmonyPostfix]
 		 private static void Delta_Postfix(Sauna __instance, int sec)
 		{
 			if (ReferenceEquals(__instance, SaunaAssistPlugin.Active)) SaunaAssistPlugin.StayedMinutes += sec / 60f;
+			float was;
+			if (Dbg() && __instance.On && before.TryGetValue(__instance, out was) && __instance.temperature < was - 0.01f && coldLogs++ < 30)
+				SaunaAssistPlugin.Log.LogInfo("Sauna is ON but got colder " + Who(__instance) + ": " + was.ToString("0.0") + " -> " + __instance.temperature.ToString("0.0") + " over " + sec + " s (" + State(__instance) + ")");
 		}
 	}
 }
