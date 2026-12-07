@@ -28,6 +28,7 @@ namespace SaunaAssistMod
 		private readonly List<Sauna> saunas = new List<Sauna>();
 		private float nextScan, nextTick, flashUntil;
 		private Sauna current;
+		private float lastOverheat, lastRise = -100f;
 		private string note = "";
 		private GUIStyle box, label;
 
@@ -121,11 +122,19 @@ namespace SaunaAssistMod
 			if (current != null && (!current || !Inside(current))) current = null;
 			if (current == null) foreach (var s in saunas) if (s && Inside(s)) { current = s; break; }
 			if (current == null) { Active = null; return; }
-			if (!ReferenceEquals(Active, current)) { Active = current; StayedMinutes = 0f; }
+			if (!ReferenceEquals(Active, current)) { Active = current; StayedMinutes = 0f; lastOverheat = ps.sauna.Overheat; lastRise = -100f; }
+			// Is the heat really building up right now? The shower and the sleeping spot can sit inside the sauna's area, and the overheat you
+			// left with is still high when you come back, so the stove is only switched off while your overheat is going up (not while you
+			// cool off, shower or sleep).
+			float oh = ps.sauna.Overheat;
+			if (oh > lastOverheat + 0.0001f) lastRise = Time.unscaledTime;
+			lastOverheat = oh;
+			bool sleeping = WaitingController.instance != null && WaitingController.instance.IsSleeping;
+			bool heating = !sleeping && Time.unscaledTime - lastRise < 3f;
 			if (!current.On || current.passive) return;
 			float limit = Limit(ps), ratio = limit > 0f ? ps.sauna.Overheat / limit : 0f;
 			bool guarded = ratio >= GuardPercent.Value;
-			if (guarded && StoveOffAtLimit.Value) current.TurnOff();
+			if (guarded && StoveOffAtLimit.Value && heating) { current.TurnOff(); Flash("Overheat guard: stove switched off"); }
 			if (!AutoLoyly.Value || guarded) return;
 			float minTemp = Traverse.Create(current).Field("minimumWorkingTemperature").GetValue<float>();
 			float target = AimLoyly(ps, current);

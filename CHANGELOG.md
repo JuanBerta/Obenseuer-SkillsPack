@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Sauna Assist: with TurnStoveOffAtLimit on, the stove was switched off whenever your overheat was at the guard level and you stood in the sauna's area, so a stove left running while you showered or slept (the shower can sit inside the sauna's area) was off when you came back and the sauna cooled down. It now switches the stove off only while your overheat is actually going up, never during sleep, and says so on screen when it does. New Debug > LogStoveChanges setting writes each stove on/off (and what caused it) to the BepInEx log.
+
 ## 1.7.7
 - The crowbar now loses durability on a failed lock try instead of vanishing at random. New setting DurabilityLossPerFail (default 0.1 = a tenth of its full bar per failed try); it is used up only when the bar is empty. Tools without a durability bar still use BreakChance.
 
