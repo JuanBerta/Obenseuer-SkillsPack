@@ -109,7 +109,11 @@ namespace ThiefMod
 			foreach (Item i in ItemDatabase.database) if (i != null && i.ID == id) { it = i; break; }
 			if (it == null) return 0;
 			int n = want - have;
-			return st.AddItem(it, n) ? n : 0;
+			// Only what fits: Storage.AddItem drops whatever doesn't fit on the ground next to the shop (that piled bags and
+			// bolt cutters by a full stall every day). A full shop just gets fewer Thief items.
+			if (st.Slots == null || st.Slots.Length == 0 || st.Slots[0] == null) return 0;
+			int left = st.Slots[0].AddItemAndReturnRemaining(it, n, -1, it.CloneMeta(false, n), dropItems: false);
+			return Mathf.Max(0, n - left);
 		}
 	}
 }
