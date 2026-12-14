@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.8.0
+- XP Tiers: crafting XP now goes, from most to least: **being drunk** > **a high fail chance** > **a failed craft** > **a successful craft**. Like the vanilla game, the riskier the craft the more you learn, but in clear steps. New setting DrunkBonus (default 1 = up to double XP when completely drunk, on top of the higher fail chance alcohol gives). New defaults: IgnoreDrunkness off, FailedMultiplier 2, SuccessMultiplier 1.5. Existing configs are moved to the new defaults once (ConfigVersion).
 - Sauna Assist: the overheat guard now switches off the sauna's stove workstation (the game's own switch), not just the Sauna, so the stove stops burning fuel and the game's chain keeps the two in step. Before, the workstation stayed on, nothing could start the sauna again, and the sauna cooled down while looking on. New settings TurnStoveBackOn (default on) and ResumeAtPercent (default 0.6): when you are back in the sauna and your overheat has dropped to that level, the guard switches the stove on again, only if the guard was what switched it off.
 - Sauna Assist: with TurnStoveOffAtLimit on, the stove was switched off whenever your overheat was at the guard level and you stood in the sauna's area, so a stove left running while you showered or slept (the shower can sit inside the sauna's area) was off when you came back and the sauna cooled down. It now switches the stove off only while your overheat is actually going up, never during sleep, and says so on screen when it does. New Debug > LogStoveChanges setting writes each stove on/off (and what caused it) to the BepInEx log.
 

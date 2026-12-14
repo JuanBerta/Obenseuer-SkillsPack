@@ -23,7 +23,7 @@ namespace XPTiersMod
 	{
 		internal static ConfigEntry<float> Global, Tier1, Tier2, Tier3, Tier4, Mining, Jobs, Sauna, Drinking, Building, DrunkPenalty;
 		internal static ConfigEntry<bool> ApplyToRecipes, OutcomeXP, IgnoreDrunk;
-		internal static ConfigEntry<float> SuccessXP, FailedXP;
+		internal static ConfigEntry<float> SuccessXP, FailedXP, DrunkBonus;
 		internal static ConfigEntry<string> Overrides;
 		internal static ConfigEntry<string> Cutoffs;
 
@@ -39,10 +39,18 @@ namespace XPTiersMod
 			Tier4 = Config.Bind("Recipes", "Tier4Multiplier", 4f, new ConfigDescription("Tier 4: the most valuable recipes of a skill.", new AcceptableValueRange<float>(0f, 20f)));
 			Cutoffs = Config.Bind("Recipes", "TierCutoffs", "0.4,0.7,0.9", "Where tiers 2, 3 and 4 start, as a share of the recipes of that skill ordered by the value of their main output. 0.4,0.7,0.9 = the cheapest 40% are tier 1, the next 30% tier 2, the next 20% tier 3, the top 10% tier 4.");
 			Overrides = Config.Bind("Recipes", "Overrides", "", "Fix a recipe's tier by hand: Recipe name=tier, separated by ; (for example: Gin=4;Boiled egg=1). Names as shown in the game.");
-			OutcomeXP = Config.Bind("Recipes", "OutcomeXP", true, "Crafting XP depends on how the craft went: a success pays SuccessMultiplier, a failed craft pays FailedMultiplier (less than a success, so succeeding always teaches more, but a failure still teaches, as in the vanilla game). In the vanilla game the XP of a craft grows with its fail chance, so a drunk or under-skilled crafter who fails a lot earns more than a sober one who succeeds. Off = vanilla.");
-			IgnoreDrunk = Config.Bind("Recipes", "IgnoreDrunkness", true, "Crafting XP is worked out from the fail chance you would have sober, so being drunk no longer pays more XP.");
-			SuccessXP = Config.Bind("Recipes", "SuccessMultiplier", 3f, new ConfigDescription("XP multiplier for a craft that succeeds (on top of the tier). 1 = vanilla.", new AcceptableValueRange<float>(0f, 20f)));
-			FailedXP = Config.Bind("Recipes", "FailedMultiplier", 1.8f, new ConfigDescription("XP multiplier for a craft that fails (on top of the tier). 1 = vanilla.", new AcceptableValueRange<float>(0f, 20f)));
+			OutcomeXP = Config.Bind("Recipes", "OutcomeXP", true, "Crafting XP follows the vanilla idea (the riskier the craft, the more you learn), in clear steps from most to least XP: being drunk (DrunkBonus) > a high fail chance (XP grows with it, as in the vanilla game) > a failed craft (FailedMultiplier) > a successful craft (SuccessMultiplier). Off = vanilla.");
+			IgnoreDrunk = Config.Bind("Recipes", "IgnoreDrunkness", false, "On = crafting XP is worked out from the fail chance you would have sober, and DrunkBonus is not paid, so drinking no longer helps. Off (default) = being drunk pays the most XP.");
+			SuccessXP = Config.Bind("Recipes", "SuccessMultiplier", 1.5f, new ConfigDescription("XP multiplier for a craft that succeeds (on top of the tier). 1 = vanilla. Keep it below FailedMultiplier so failing teaches more.", new AcceptableValueRange<float>(0f, 20f)));
+			FailedXP = Config.Bind("Recipes", "FailedMultiplier", 2f, new ConfigDescription("XP multiplier for a craft that fails (on top of the tier). 1 = vanilla.", new AcceptableValueRange<float>(0f, 20f)));
+			DrunkBonus = Config.Bind("Recipes", "DrunkBonus", 1f, new ConfigDescription("Extra crafting XP while drunk, on top of the higher fail chance alcohol already gives: XP x (1 + DrunkBonus x alcohol in blood). 1 = up to double XP when completely drunk. 0 = only the fail chance counts.", new AcceptableValueRange<float>(0f, 10f)));
+			// Configs from before 1.8.0 hold the old "success pays most, drunk pays nothing" defaults: move them to the new order once.
+			var cfgVer = Config.Bind("General", "ConfigVersion", 1, "Internal: settings layout version. Do not change.");
+			if (cfgVer.Value < 2)
+			{
+				IgnoreDrunk.Value = false; SuccessXP.Value = 1.5f; FailedXP.Value = 2f; cfgVer.Value = 2;
+				Logger.LogInfo("XP Tiers: crafting XP settings moved to the new order (drunk > fail chance > failed craft > success).");
+			}
 			Mining = Config.Bind("Activities", "Mining", 8f, new ConfigDescription("Multiplier for skill from mining and chopping (the game gives 0.005 per hit).", new AcceptableValueRange<float>(0f, 50f)));
 			Jobs = Config.Bind("Activities", "Jobs", 3f, new ConfigDescription("Multiplier for skill from timed jobs (waiting work). Jobs that need a higher skill give more on top of this.", new AcceptableValueRange<float>(0f, 50f)));
 			Sauna = Config.Bind("Activities", "Sauna", 6f, new ConfigDescription("Multiplier for Sauna skill while you are in a hot sauna.", new AcceptableValueRange<float>(0f, 50f)));
@@ -147,8 +155,10 @@ namespace XPTiersMod
 				if (generic && alc01 > 0f) fc = Mathf.Min(fc, 0.3f);
 				float value = rollTime > -1 ? rollTime / 1800f : 1f;
 				value = Mathf.Clamp(value, 0.05f, 5f);
-				float amount = value * rollGain * (__result ? 0.1f : 0.05f) * (fc == 0f ? 0.01f : fc);
+				// the vanilla roll pays a failure half of a success; with outcome XP the multipliers decide the order instead
+				float amount = value * rollGain * 0.1f * (fc == 0f ? 0.01f : fc);
 				amount *= __result ? XPTiersPlugin.SuccessXP.Value : XPTiersPlugin.FailedXP.Value;
+				if (!generic) amount *= DrunkFactor();
 				if (generic) amount *= 1f - XPTiersPlugin.DrunkPenalty.Value * alc01;
 				else lastRatio = (rollChance > 0.01f) ? fc / rollChance : 1f;
 				awarding = true;
@@ -163,8 +173,19 @@ namespace XPTiersMod
 			if (Type == PlayerStats.PlayerSkillType.None || amount <= 0f || XPTiersPlugin.Global == null) return;
 			float m = ctx * XPTiersPlugin.Global.Value;
 			// the XP added when the items are made: scale it by the outcome too
-			if (inCreate && !inResult && !awarding && Outcome()) m *= (lastSuccess ? XPTiersPlugin.SuccessXP.Value : XPTiersPlugin.FailedXP.Value) * lastRatio;
+			if (inCreate && !inResult && !awarding && Outcome()) m *= (lastSuccess ? XPTiersPlugin.SuccessXP.Value : XPTiersPlugin.FailedXP.Value) * lastRatio * DrunkFactor();
 			amount *= m;
+		}
+
+		// Crafting while drunk: 1 + DrunkBonus x alcohol in blood (0..1). Not paid when IgnoreDrunkness is on.
+		private static float DrunkFactor()
+		{
+			try
+			{
+				if (XPTiersPlugin.IgnoreDrunk.Value || XPTiersPlugin.DrunkBonus == null) return 1f;
+				return 1f + XPTiersPlugin.DrunkBonus.Value * Mathf.Clamp01(PlayerStats.instance.alcohol.AlcoholInBlood / 100f);
+			}
+			catch (Exception) { return 1f; }
 		}
 
 		internal static void CraftStart(Recipe recipe) { ctx = RecipeMultiplier(recipe); inCreate = true; lastRatio = 1f; }
