@@ -102,7 +102,7 @@ Obenseuer-SkillsPack-v1.8.0.rar : Skills Pack 1.8.0 for BepInEx 6. Extract into 
 - On/off switch per skill.
 
 === FULL DESCRIPTION (BBCode) ===
-[b]MADE WITH AI:[/b] this mod was written with the assistance of AI (Claude by Anthropic) under my direction. The source code is public.
+[b]MADE WITH AI:[/b] this mod was written with the assistance of AI (Claude by Anthropic) under my direction. The source code is public: [url=https://github.com/JuanBerta/Obenseuer-SkillsPack]github.com/JuanBerta/Obenseuer-SkillsPack[/url].
 
 [size=5][b]Skills Pack[/b][/size]
 [i]Skill mods for Obenseuer in one download.[/i]
