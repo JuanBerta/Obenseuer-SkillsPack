@@ -154,7 +154,7 @@ namespace ThiefMod
 		{
 			if (!SkillHost.InGame || ThiefPlugin.Save == null) return;
 			if (ThiefPlugin.Shoplift.Value && Shop != null && SkillsPackMod.KeyUtil.IsDown(ThiefPlugin.ShopliftKey.Value)) { Shoplift(); return; }
-			if (!SkillsPackMod.KeyUtil.IsDown(ThiefPlugin.PickpocketKey.Value)) return;
+			if (!SkillsPackMod.KeyUtil.IsDownInGame(ThiefPlugin.PickpocketKey.Value)) return;
 			Target? t = Current();
 			if (t != null) Pickpocket(t.Value);
 		}

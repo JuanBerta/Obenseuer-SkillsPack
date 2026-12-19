@@ -65,8 +65,8 @@ namespace SaunaAssistMod
 			if (AutoLoyly == null) return;
 			try
 			{
-				if (KeyUtil.IsDown(AutoKey.Value)) { AutoLoyly.Value = !AutoLoyly.Value; Flash("Auto-löyly " + (AutoLoyly.Value ? "on" : "off")); }
-				if (KeyUtil.IsDown(FarmKey.Value)) { FarmMode.Value = !FarmMode.Value; Flash("Farm mode " + (FarmMode.Value ? "on" : "off")); }
+				if (KeyUtil.IsDownInGame(AutoKey.Value)) { AutoLoyly.Value = !AutoLoyly.Value; Flash("Auto-löyly " + (AutoLoyly.Value ? "on" : "off")); }
+				if (KeyUtil.IsDownInGame(FarmKey.Value)) { FarmMode.Value = !FarmMode.Value; Flash("Farm mode " + (FarmMode.Value ? "on" : "off")); }
 				if (Time.unscaledTime < nextTick) return;
 				nextTick = Time.unscaledTime + 0.25f;
 				Tick();

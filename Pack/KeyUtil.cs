@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using BepInEx.Configuration;
 using BepInEx.Unity.Mono.Configuration;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace SkillsPackMod
 {
@@ -15,8 +16,40 @@ namespace SkillsPackMod
 	{
 		private static bool inputSystemBroken;
 
+		/// <summary>True while the player is typing in a text box (the note editor, a search box...).
+		/// Hotkeys must not fire then: Delete, End, Home and Insert are also editing keys.</summary>
+		public static bool IsTyping()
+		{
+			try
+			{
+				EventSystem es = EventSystem.current;
+				GameObject sel = es != null ? es.currentSelectedGameObject : null;
+				if (sel == null) return false;
+				// Look the input field up by name so this file needs no reference to TextMeshPro; "isFocused" is true only while editing.
+				foreach (Component c in sel.GetComponents<Component>())
+				{
+					if (c == null) continue;
+					string n = c.GetType().Name;
+					if (n != "TMP_InputField" && n != "InputField") continue;
+					var p = c.GetType().GetProperty("isFocused");
+					if (p != null && (bool)p.GetValue(c, null)) return true;
+				}
+			}
+			catch (Exception) { }
+			return false;
+		}
+
+		/// <summary>Like IsDown, but also false while a game menu (inventory, notes, map...) is open.
+		/// For keys that only make sense while walking around.</summary>
+		public static bool IsDownInGame(KeyboardShortcut s)
+		{
+			try { if (GameUIController.instance != null && GameUIController.instance.IsAnyMenuOpen()) return false; } catch (Exception) { }
+			return IsDown(s);
+		}
+
 		public static bool IsDown(KeyboardShortcut s)
 		{
+			if (IsTyping()) return false;
 			try { if (s.IsDown()) return true; } catch (Exception) { }
 			if (inputSystemBroken || s.MainKey == KeyCode.None) return false;
 			try { return PhysicalDown(s); }
