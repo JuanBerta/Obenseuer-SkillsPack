@@ -571,11 +571,10 @@ namespace ScamArtistMod
 		private static bool closeAtLateUpdate;
 		private static CursorLockMode prevLock;
 		private static bool prevVisible;
-		private static UnityEngine.EventSystems.EventSystem pausedEvents;
 		private static GameObject holder;
 
-		// While the ledger is open it owns the mouse: the cursor is free, the game's controls and its own
-		// menus underneath don't react, and Esc closes the ledger.
+		// While the ledger is open it owns the mouse: the cursor is free, the game's controls don't react,
+		// and Esc closes the ledger.
 		internal static void SetLedger(bool open)
 		{
 			if (open == ledgerOpen) return;
@@ -583,12 +582,9 @@ namespace ScamArtistMod
 			{
 				prevLock = Cursor.lockState;
 				prevVisible = Cursor.visible;
-				try
-				{
-					pausedEvents = UnityEngine.EventSystems.EventSystem.current;
-					if (pausedEvents != null && pausedEvents.enabled) pausedEvents.enabled = false; else pausedEvents = null;
-				}
-				catch (Exception) { pausedEvents = null; }
+				// Note: we deliberately do NOT switch the game's EventSystem off while the ledger is open. An earlier version did
+				// (to stop clicks reaching the game's own menus behind it), but it could stay off after closing, and then the
+				// pause menu and every other menu stopped reacting until a scene change.
 				// The game's own way to freeze camera, movement and hotkeys (what its menus use).
 				try
 				{
@@ -600,9 +596,7 @@ namespace ScamArtistMod
 			else
 			{
 				if (Save != null) Save.RemoveSeenClosed();   // read and closed scams disappear
-				try { if (pausedEvents != null) pausedEvents.enabled = true; } catch (Exception) { }
 				try { if (holder != null && GameController.instance != null) GameController.instance.ControlsEnabled(holder); } catch (Exception) { }
-				pausedEvents = null;
 				Cursor.lockState = prevLock;
 				Cursor.visible = prevVisible;
 			}
