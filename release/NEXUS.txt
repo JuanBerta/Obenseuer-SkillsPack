@@ -5,9 +5,12 @@ Skills Pack
 Twelve mods in one: Scavenging, Haggling, Bribery+, Stealth, Fraud (Scam Artist), Lockpick Learning, Woodcutting, XP Tiers, Thief, Sauna Assist, Skill Scroll and Smart Typewriter. Made with AI assistance. Real skills on the Character tab with XP, levels and level 10 perks. Replaces the separate mods; saves and settings carry over.
 
 === FILE DESCRIPTION ===
-Obenseuer-SkillsPack-v1.8.0.rar : Skills Pack 1.8.0 for BepInEx 6. Extract into the Obenseuer folder. Delete the old separate skill mods first.
+Obenseuer-SkillsPack-v1.8.3.zip : Skills Pack 1.8.3 for BepInEx 6. Extract into the Obenseuer folder. Delete the old separate skill mods first.
 
 === CHANGELOG ===
+1.8.3
+- Smart Typewriter: the bike stall in the bazaar no longer sells it, and one already in its stock is removed. New setting Shop/ExcludeShops (default CycleStall).
+
 1.8.0
 - XP Tiers: crafting XP now goes, from most to least: being drunk > a high fail chance > a failed craft > a successful craft. New setting DrunkBonus (1 = up to double XP when completely drunk). New defaults: IgnoreDrunkness off, FailedMultiplier 2, SuccessMultiplier 1.5; existing configs are moved to them once.
 - Sauna Assist: the overheat guard switches the sauna's stove workstation off (and back on with TurnStoveBackOn / ResumeAtPercent), only while your overheat is rising and never while sleeping. New Debug > LogStoveChanges.
