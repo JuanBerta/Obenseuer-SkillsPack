@@ -30,7 +30,7 @@ namespace SmartTypewriterMod
 		internal static ConfigEntry<int> PriceOC, PriceRM, StockAmount, ProcessMinutes, Simultaneous;
 		internal static ConfigEntry<float> MaterialSaving, QualityBonus;
 		internal static ConfigEntry<bool> SellInShops, GiveBlueprint, CustomModel, FlipModel;
-		internal static ConfigEntry<string> ShopScenes;
+		internal static ConfigEntry<string> ShopScenes, ExcludeShops;
 
 		internal static Furniture Smart;
 		internal static TaskItemBlueprint Blueprint;
@@ -59,6 +59,7 @@ namespace SmartTypewriterMod
 			SellInShops = Config.Bind("Shop", "SellInShops", true, "Furniture shops sell the Smart Typewriter (see ShopScenes).");
 			StockAmount = Config.Bind("Shop", "StockAmount", 2, new ConfigDescription("How many a shop has in stock after each restock.", new AcceptableValueRange<int>(1, 20)));
 			ShopScenes = Config.Bind("Shop", "ShopScenes", "interior-tenement-deekula-c,interior-tenement-deekula-a,interior-bazaar-mallment,interior-bazaar-murju-a", "Furniture shops that stock it, by scene name (comma separated). Default: Mobelmann Furnitures and Jonasson's Shop in the tenement zone, Commercial Furniture Shop and Flea Market in the bazaar. Other furniture shops you can add: interior-tenement-deekula-a (Jonasson's Shop), interior-tenement-general-store (One Stop Shop). Only furniture shops are used, the others in the list are ignored.");
+			ExcludeShops = Config.Bind("Shop", "ExcludeShops", "CycleStall", "Shops that never stock it, even when their scene is in ShopScenes (comma separated shop names or titles). CycleStall is the bike stall in the bazaar.");
 			GiveBlueprint = Config.Bind("Blueprint", "GiveBlueprint", true, "You get the Smart Typewriter blueprint automatically in game. Building it needs a Typewriter, an Industrial Fuse, 5 Plastic Filament, 5 Copper Wire, 10 Electronic Waste, 1 Computer Parts, 3 Electronic Parts, 4 Electrical Components and Electronics skill 5.");
 			ProcessMinutes = Config.Bind("Blueprint", "BuildMinutes", 720, new ConfigDescription("In-game minutes it takes to build one.", new AcceptableValueRange<int>(1, 2000)));
 			CustomModel = Config.Bind("Model", "CustomModel", true, "Give the Smart Typewriter its own look (graphite body, copper trim, cream keys, e-ink screen) instead of the normal Typewriter's model. If it ever looks wrong, turn this off.");
@@ -293,9 +294,33 @@ namespace SmartTypewriterMod
 			foreach (string s in ShopScenes.Value.Split(','))
 			{
 				string w = s.Trim().Replace(' ', '-');
-				if (w.Length > 0 && scene.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+				if (w.Length > 0 && scene.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return !IsExcluded(shop);
 			}
 			return false;
+		}
+
+		// The scene alone is too broad: one scene can hold several furniture shops (the bike stall is one too).
+		private static bool IsExcluded(FurnitureShop shop)
+		{
+			foreach (string s in ExcludeShops.Value.Split(','))
+			{
+				string w = s.Trim();
+				if (w.Length == 0) continue;
+				if (string.Equals(shop.name, w, StringComparison.OrdinalIgnoreCase) || string.Equals(shop.title, w, StringComparison.OrdinalIgnoreCase)) return true;
+			}
+			return false;
+		}
+
+		// Older saves already hold a typewriter in an excluded shop's stock: take it out when the shop is read.
+		private static void Unstock(FurnitureShop shop)
+		{
+			try
+			{
+				if (shop == null || !IsExcluded(shop)) return;
+				int n = shop.availableFurnitures.RemoveAll(i => i != null && i.furniture != null && i.furniture.addressableAssetPath == FurniturePath);
+				if (n > 0) Log.LogInfo("Smart Typewriter removed from the stock of " + shop.name + ".");
+			}
+			catch (Exception e) { Log.LogWarning("Unstock: " + e.Message); }
 		}
 
 		private static bool HasSmart(List<BuildingSystem.FurnitureInfo> list)
@@ -373,6 +398,7 @@ namespace SmartTypewriterMod
 			[HarmonyPostfix]
 			private static void ItemsPostfix(FurnitureShop __instance)
 			{
+				Unstock(__instance);
 				Stock(__instance, true);
 			}
 

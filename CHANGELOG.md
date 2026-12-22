@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.3
+- Smart Typewriter: the bike stall in the bazaar no longer sells it, and one already in its stock is removed. New setting Shop/ExcludeShops (default CycleStall).
+
 ## 1.8.2
 - Scam Artist: the pause menu and other menus no longer stop reacting to clicks after using the scam ledger.
 - Thief: the glove and shoe slots no longer get covered up again after a reload of the area, for example after waiting out a prison sentence.
