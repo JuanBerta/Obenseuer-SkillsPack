@@ -1,7 +1,11 @@
 # Changelog
 
+## 1.8.2
+- Thief: the glove and shoe slots no longer get covered up again after a reload of the area, for example after waiting out a prison sentence.
+
 ## 1.8.1
 - Thief: restocking a shop whose storage is full no longer drops the Thief items (Stealth Bags, Bolt Cutters, Lock Pick Sets, gloves, shoes) on the ground next to it every day. Only what fits is added.
+- All the hotkeys of the pack (Sauna Assist, Thief, Bribery+, Scam Artist...) are ignored while you are typing in a text box, for example when writing a note. Sauna Assist and the pickpocket key are also ignored while a game menu is open.
 
 ## 1.8.0
 - XP Tiers: crafting XP now goes, from most to least: **being drunk** > **a high fail chance** > **a failed craft** > **a successful craft**. Like the vanilla game, the riskier the craft the more you learn, but in clear steps. New setting DrunkBonus (default 1 = up to double XP when completely drunk, on top of the higher fail chance alcohol gives). New defaults: IgnoreDrunkness off, FailedMultiplier 2, SuccessMultiplier 1.5. Existing configs are moved to the new defaults once (ConfigVersion).

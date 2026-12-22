@@ -11,6 +11,8 @@ namespace ThiefMod
 	{
 		internal const string ShoesCat = "Thief Shoes", GlovesCat = "Thief Gloves";
 		private static bool drawn;
+		// the slot object the pictures and covers were set up on; a new one means the game rebuilt the inventory screen
+		private static Slot setupOn;
 		private static Sprite shoesIcon, glovesIcon;
 
 		private static readonly string[] GloveArt =
@@ -57,6 +59,10 @@ namespace ThiefMod
 			if (inv == null || inv.CharacterSlots == null || inv.CharacterSlots.Length < 2 || inv.CharacterSlots[0] == null || inv.CharacterSlots[1] == null) return;
 			SetCats(inv.CharacterSlots[0], ShoesCat);
 			SetCats(inv.CharacterSlots[1], GlovesCat);
+			// Reloading a scene (for example leaving prison) creates a new inventory screen, with the striped covers
+			// back on top of the two slots. Forget what was done to the old one so it is done again.
+			Slot first = inv.CharacterSlots[0].slot;
+			if (setupOn != first) { setupOn = first; drawn = false; covers = null; }
 			if (!drawn) { drawn = true; DrawIcons(inv); }
 			Show(inv);
 			HideCovers(inv);
