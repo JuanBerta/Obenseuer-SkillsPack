@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using HarmonyLib;
 using UnityEngine;
 
@@ -119,6 +120,8 @@ namespace ThiefMod
 		{
 			Tool t = Wielded();
 			float p = gameChance * (t != null ? t.Mult.Value : 1f);
+			// the game's own odds are meant for a minigame you can be good at; a plain dice roll needs better ones
+			if (ThiefPlugin.Percent.Value) p *= ThiefPlugin.ChanceMultiplier.Value;
 			return Mathf.Clamp(p, ThiefPlugin.MinChance.Value, Mathf.Max(ThiefPlugin.MinChance.Value, ThiefPlugin.MaxChance.Value));
 		}
 
@@ -165,6 +168,19 @@ namespace ThiefMod
 			}
 			catch (Exception) { }
 		}
+
+		// The game stops lockpicking when you look away from the lock for a third of a second. In percentage mode there is
+		// nothing to aim at, so replace that watcher with one that does nothing. Esc still cancels.
+		[HarmonyPatch(typeof(PlayerLockpicking), "PlayerLookingAt")]
+		[HarmonyPrefix]
+		private static bool LookingAt_Prefix(ref IEnumerator __result)
+		{
+			if (!ThiefPlugin.Percent.Value) return true;
+			__result = Nothing();
+			return false;
+		}
+
+		private static IEnumerator Nothing() { yield break; }
 
 		[HarmonyPatch(typeof(LockpickUI), "Update")]
 		[HarmonyPostfix]

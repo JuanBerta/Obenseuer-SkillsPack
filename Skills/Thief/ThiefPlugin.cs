@@ -43,7 +43,7 @@ namespace ThiefMod
 		internal static BepInEx.Logging.ManualLogSource Log;
 
 		internal static ConfigEntry<bool> SellInShops, WearSlotsOn, WornOnly, AddItems, Percent, ShowChance, ShowHeat, HeatOn, FencesOn, Pickpocket, Shoplift;
-		internal static ConfigEntry<float> MinChance, MaxChance;
+		internal static ConfigEntry<float> MinChance, MaxChance, ChanceMultiplier;
 		internal static ConfigEntry<float> HeatPerSeverity, HeatDecayPerDay, ShopMarkup, FencePriceCut, GlovesHeatCut, BagHeatCut, ShoesNoiseCut;
 		internal static ConfigEntry<float> FenceBonus, FenceRepPerOc;
 		internal static ConfigEntry<KeyboardShortcut> PickpocketKey, ShopliftKey;
@@ -94,6 +94,7 @@ namespace ThiefMod
 			StockBag = cfg.Bind("Shops", "StealthBags", 1, D("Stealth Bags kept in stock.", 70, new AcceptableValueRange<int>(0, 20)));
 			Percent = cfg.Bind("Lockpicking", "PercentageLockpicking", true, D("Lockpicking is a percentage roll: no minigame. The lock shows your chance, the pick works by itself and the roll decides.", 100));
 			ShowChance = cfg.Bind("Lockpicking", "ShowChance", true, D("Show the exact chance on the lock instead of Easy / Difficult.", 90));
+			ChanceMultiplier = cfg.Bind("Lockpicking", "ChanceMultiplier", 2f, D("Percentage lockpicking only: multiplies every chance, on top of the tool's own multiplier. 1 = the game's own odds.", 85, new AcceptableValueRange<float>(0.5f, 5f)));
 			MinChance = cfg.Bind("Lockpicking", "MinChance", 0.02f, D("Lowest chance of a try working.", 80, new AcceptableValueRange<float>(0f, 0.5f)));
 			MaxChance = cfg.Bind("Lockpicking", "MaxChance", 0.97f, D("Highest chance of a try working.", 70, new AcceptableValueRange<float>(0.5f, 1f)));
 			Add(cfg, PickId, "Lock Pick", 1f, 1f, 1.5f, 0f, 0);
