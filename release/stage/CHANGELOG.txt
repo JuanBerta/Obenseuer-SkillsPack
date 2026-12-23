@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.4
+- Thief: with percentage lockpicking, looking away from the lock no longer cancels the attempt. Press Esc to cancel.
+- Thief: higher chances. New setting Lockpicking/ChanceMultiplier (default 2): a normal pick on a typical lock at Lockpicking 10 goes from 25% to 50%.
+
 ## 1.8.3
 - Smart Typewriter: the bike stall in the bazaar no longer sells it, and one already in its stock is removed. New setting Shop/ExcludeShops (default CycleStall).
 
